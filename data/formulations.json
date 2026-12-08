@@ -1,0 +1,331 @@
+[
+  {
+    "slug": "triphala-churna",
+    "name_english": "Three Myrobalans Powder",
+    "name_sanskrit": "Triphala Churna",
+    "formulation_type": "Churna",
+    "description": "Equal-part classical combination of Amalaki, Haritaki, and Bibhitaki for gentle bowel regulation, digestion, and Rasayana support.",
+    "typical_dosage": "3-6 g at bedtime",
+    "anupana": "Lukewarm water, honey, or ghee",
+    "is_active": true,
+    "properties": {
+      "rasa": "Kashaya, Amla, Madhura, Tikta, Katu",
+      "guna": "Laghu, Ruksha",
+      "virya": "Anushna-Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Tridoshahara, Anulomana, Rasayana",
+      "dosha_effect": "Balances Vata, Pitta, and Kapha"
+    },
+    "indications": [
+      "constipation",
+      "indigestion",
+      "elevated-blood-glucose",
+      "low-immunity-and-recurrent-infections"
+    ],
+    "ingredients": [
+      {"herb_slug": "amalaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "primary", "notes": ""},
+      {"herb_slug": "haritaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "primary", "notes": ""},
+      {"herb_slug": "bibhitaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "primary", "notes": ""}
+    ],
+    "references": [
+      "sharangadhara_madhyama",
+      "sushruta_sutra"
+    ]
+  },
+  {
+    "slug": "trikatu-churna",
+    "name_english": "Three Pungents Powder",
+    "name_sanskrit": "Trikatu Churna",
+    "formulation_type": "Churna",
+    "description": "Warming Agni-kindling blend of Shunthi, Maricha, and Pippali used for sluggish digestion, Ama, and Kapha respiratory congestion.",
+    "typical_dosage": "1-2 g twice daily before meals",
+    "anupana": "Honey or warm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Katu",
+      "guna": "Laghu, Tikshna, Ruksha",
+      "virya": "Ushna",
+      "vipaka": "Katu",
+      "prabhava": "Deepana, Pachana, Kaphahara",
+      "dosha_effect": "Strongly pacifies Kapha and Vata; increases Pitta"
+    },
+    "indications": [
+      "indigestion",
+      "cough",
+      "common-cold-and-nasal-congestion",
+      "breathlessness"
+    ],
+    "ingredients": [
+      {"herb_slug": "shunthi", "part_used": "Dried rhizome", "quantity_or_ratio": "1 part", "role": "primary", "notes": ""},
+      {"herb_slug": "maricha", "part_used": "Dried fruit", "quantity_or_ratio": "1 part", "role": "primary", "notes": ""},
+      {"herb_slug": "pippali", "part_used": "Dried fruit spike", "quantity_or_ratio": "1 part", "role": "primary", "notes": ""}
+    ],
+    "references": [
+      "sharangadhara_madhyama",
+      "sushruta_sutra"
+    ]
+  },
+  {
+    "slug": "avipattikar-churna",
+    "name_english": "Avipattikar Powder",
+    "name_sanskrit": "Avipattikar Churna",
+    "formulation_type": "Churna",
+    "description": "Classical Pitta-balancing purgative and antacid formulation containing Triphala, Trikatu, Trivrit, Lavanga, and Sharkara.",
+    "typical_dosage": "3-6 g before meals or at bedtime",
+    "anupana": "Cool or lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Madhura, Katu, Kashaya",
+      "guna": "Laghu, Snigdha",
+      "virya": "Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Pitta-Virechana",
+      "dosha_effect": "Pacifies aggravated Pitta"
+    },
+    "indications": [
+      "hyperacidity",
+      "constipation",
+      "indigestion"
+    ],
+    "ingredients": [
+      {"herb_slug": "amalaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "supporting", "notes": "Triphala component"},
+      {"herb_slug": "haritaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "supporting", "notes": "Triphala component"},
+      {"herb_slug": "bibhitaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "supporting", "notes": "Triphala component"},
+      {"herb_slug": "shunthi", "part_used": "Dried rhizome", "quantity_or_ratio": "1 part", "role": "supporting", "notes": "Trikatu component"},
+      {"herb_slug": "maricha", "part_used": "Dried fruit", "quantity_or_ratio": "1 part", "role": "supporting", "notes": "Trikatu component"},
+      {"herb_slug": "pippali", "part_used": "Dried fruit spike", "quantity_or_ratio": "1 part", "role": "supporting", "notes": "Trikatu component; classical formula also includes Trivrit, Lavanga, and Sharkara"}
+    ],
+    "references": [
+      "bhaishajya_ratnavali"
+    ]
+  },
+  {
+    "slug": "triphala-kwatha",
+    "name_english": "Three Myrobalans Decoction",
+    "name_sanskrit": "Triphala Kwatha",
+    "formulation_type": "Kwatha",
+    "description": "Freshly boiled herbal decoction of Triphala used internally for metabolic and skin cleansing and externally for washes.",
+    "typical_dosage": "30-50 ml freshly prepared decoction",
+    "anupana": "Honey (added after cooling slightly) or warm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Kashaya, Tikta, Amla",
+      "guna": "Laghu, Ruksha",
+      "virya": "Anushna-Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Kledahara, Shodhana",
+      "dosha_effect": "Pacifies Kapha and Pitta"
+    },
+    "indications": [
+      "skin-inflammation-and-rashes",
+      "elevated-blood-glucose",
+      "constipation"
+    ],
+    "ingredients": [
+      {"herb_slug": "amalaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "primary", "notes": ""},
+      {"herb_slug": "haritaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "primary", "notes": ""},
+      {"herb_slug": "bibhitaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "primary", "notes": ""}
+    ],
+    "references": [
+      "sharangadhara_madhyama"
+    ]
+  },
+  {
+    "slug": "chyawanprash-avaleha",
+    "name_english": "Chyawanprash Herbal Confection",
+    "name_sanskrit": "Chyawanprash Avaleha",
+    "formulation_type": "Lehya",
+    "description": "Classical Amalaki-based Rasayana jam prepared with nourishing herbs, ghee, sesame oil, honey, and jaggery/sugar for immunity and vitality.",
+    "typical_dosage": "10-12 g (1-2 teaspoons) in the morning",
+    "anupana": "Warm milk or lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Madhura, Amla, Kashaya",
+      "guna": "Guru, Snigdha",
+      "virya": "Anushna-Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Rasayana, Balya, Ojas-vardhaka",
+      "dosha_effect": "Nourishes Vata and Pitta; balances Tridosha in small doses"
+    },
+    "indications": [
+      "low-immunity-and-recurrent-infections",
+      "general-debility-and-fatigue",
+      "cough",
+      "breathlessness"
+    ],
+    "ingredients": [
+      {"herb_slug": "amalaki", "part_used": "Fresh fruit pulp", "quantity_or_ratio": "Primary base", "role": "primary", "notes": "Main Rasayana fruit base"},
+      {"herb_slug": "ashwagandha", "part_used": "Root", "quantity_or_ratio": "Prakshepa / Kwatha", "role": "supporting", "notes": "Classical Ashtavarga substitute"},
+      {"herb_slug": "shatavari", "part_used": "Tuberous root", "quantity_or_ratio": "Kwatha Dravya", "role": "supporting", "notes": "Classical Ashtavarga substitute"},
+      {"herb_slug": "guduchi", "part_used": "Stem", "quantity_or_ratio": "Kwatha Dravya", "role": "supporting", "notes": ""},
+      {"herb_slug": "haritaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "Kwatha Dravya", "role": "supporting", "notes": ""},
+      {"herb_slug": "pippali", "part_used": "Dried fruit spike", "quantity_or_ratio": "Prakshepa Dravya", "role": "supporting", "notes": "Prepared in ghee, sesame oil, Sharkara, and Madhu"}
+    ],
+    "references": [
+      "charaka_chikitsa"
+    ]
+  },
+  {
+    "slug": "yogaraja-guggulu",
+    "name_english": "Yogaraja Guggulu Tablets",
+    "name_sanskrit": "Yogaraja Guggulu",
+    "formulation_type": "Vati",
+    "description": "Classical Guggulu resin tablet blended with Triphala, Trikatu, and digestive spices for joint stiffness and Vata-Ama disorders.",
+    "typical_dosage": "1-2 tablets (250-500 mg each) twice daily after meals",
+    "anupana": "Warm water or Dashamoola/Rasnadi decoction",
+    "is_active": true,
+    "properties": {
+      "rasa": "Katu, Tikta, Kashaya",
+      "guna": "Laghu, Ruksha, Tikshna",
+      "virya": "Ushna",
+      "vipaka": "Katu",
+      "prabhava": "Amavatahara, Shulahara",
+      "dosha_effect": "Pacifies Vata and Kapha"
+    },
+    "indications": [
+      "joint-pain-and-stiffness",
+      "indigestion"
+    ],
+    "ingredients": [
+      {"herb_slug": "guggulu", "part_used": "Purified resin", "quantity_or_ratio": "Equal to total powders", "role": "primary", "notes": "Main binder and anti-inflammatory resin"},
+      {"herb_slug": "shunthi", "part_used": "Dried rhizome", "quantity_or_ratio": "1 part", "role": "supporting", "notes": ""},
+      {"herb_slug": "maricha", "part_used": "Dried fruit", "quantity_or_ratio": "1 part", "role": "supporting", "notes": ""},
+      {"herb_slug": "pippali", "part_used": "Dried fruit spike", "quantity_or_ratio": "1 part", "role": "supporting", "notes": ""},
+      {"herb_slug": "amalaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "supporting", "notes": ""},
+      {"herb_slug": "haritaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "supporting", "notes": ""},
+      {"herb_slug": "bibhitaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "1 part", "role": "supporting", "notes": ""}
+    ],
+    "references": [
+      "sharangadhara_madhyama",
+      "bhaishajya_ratnavali"
+    ]
+  },
+  {
+    "slug": "brahmi-ghrita",
+    "name_english": "Brahmi Medicated Ghee",
+    "name_sanskrit": "Brahmi Ghrita",
+    "formulation_type": "Ghrita",
+    "description": "Classical Medhya Ghrita infused with Brahmi juice and Trikatu spices to support cognition, calmness, and sleep.",
+    "typical_dosage": "5-10 g once or twice daily before meals",
+    "anupana": "Warm milk or lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Tikta, Madhura, Katu",
+      "guna": "Snigdha, Guru",
+      "virya": "Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Medhya, Unmadahara",
+      "dosha_effect": "Pacifies Vata and Pitta"
+    },
+    "indications": [
+      "memory-and-concentration-issues",
+      "stress-and-anxiety",
+      "insomnia"
+    ],
+    "ingredients": [
+      {"herb_slug": "brahmi", "part_used": "Fresh juice (Swarasa)", "quantity_or_ratio": "4 parts (Swarasa)", "role": "primary", "notes": "Processed in cow ghee base"},
+      {"herb_slug": "shunthi", "part_used": "Dried rhizome", "quantity_or_ratio": "Kalka", "role": "supporting", "notes": "Trikatu paste"},
+      {"herb_slug": "maricha", "part_used": "Dried fruit", "quantity_or_ratio": "Kalka", "role": "supporting", "notes": "Trikatu paste"},
+      {"herb_slug": "pippali", "part_used": "Dried fruit spike", "quantity_or_ratio": "Kalka", "role": "supporting", "notes": "Trikatu paste"}
+    ],
+    "references": [
+      "ashtanga_hridaya_chikitsa",
+      "charaka_chikitsa"
+    ]
+  },
+  {
+    "slug": "ashwagandharishta",
+    "name_english": "Fermented Ashwagandha Tonic",
+    "name_sanskrit": "Ashwagandharishta",
+    "formulation_type": "Asava/Arishta",
+    "description": "Self-fermented herbal decoction tonic led by Ashwagandha with restorative herbs and jaggery for debility and nervous exhaustion.",
+    "typical_dosage": "15-20 ml diluted with equal water twice daily after meals",
+    "anupana": "Equal quantity of lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Madhura, Kashaya, Tikta",
+      "guna": "Laghu, Snigdha",
+      "virya": "Ushna",
+      "vipaka": "Madhura",
+      "prabhava": "Balya, Brimhana, Vatashamana",
+      "dosha_effect": "Pacifies Vata and supports Kapha-Vata strength"
+    },
+    "indications": [
+      "general-debility-and-fatigue",
+      "stress-and-anxiety",
+      "insomnia",
+      "memory-and-concentration-issues"
+    ],
+    "ingredients": [
+      {"herb_slug": "ashwagandha", "part_used": "Root", "quantity_or_ratio": "Primary Kwatha", "role": "primary", "notes": "Prepared with jaggery (Guda) and Dhataki flowers"},
+      {"herb_slug": "haritaki", "part_used": "Fruit pericarp", "quantity_or_ratio": "Kwatha Dravya", "role": "supporting", "notes": ""},
+      {"herb_slug": "haridra", "part_used": "Rhizome", "quantity_or_ratio": "Kwatha Dravya", "role": "supporting", "notes": ""},
+      {"herb_slug": "yashtimadhu", "part_used": "Root", "quantity_or_ratio": "Kwatha Dravya", "role": "supporting", "notes": ""},
+      {"herb_slug": "arjuna", "part_used": "Stem bark", "quantity_or_ratio": "Kwatha Dravya", "role": "supporting", "notes": ""}
+    ],
+    "references": [
+      "bhaishajya_ratnavali"
+    ]
+  },
+  {
+    "slug": "arjunarishta",
+    "name_english": "Fermented Arjuna Heart Tonic",
+    "name_sanskrit": "Arjunarishta",
+    "formulation_type": "Asava/Arishta",
+    "description": "Classical fermented Arjuna bark preparation (Parthadyarishta) with raisins and jaggery for cardiac tone and stamina.",
+    "typical_dosage": "15-20 ml diluted with equal water twice daily after meals",
+    "anupana": "Equal quantity of water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Kashaya, Madhura",
+      "guna": "Laghu, Ruksha",
+      "virya": "Anushna-Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Hridya, Balya",
+      "dosha_effect": "Pacifies Pitta and Kapha"
+    },
+    "indications": [
+      "cardiac-weakness-and-palpitations",
+      "general-debility-and-fatigue"
+    ],
+    "ingredients": [
+      {"herb_slug": "arjuna", "part_used": "Stem bark", "quantity_or_ratio": "Primary Kwatha", "role": "primary", "notes": "Fermented with Draksha, Madhuka, Dhataki, and jaggery"}
+    ],
+    "references": [
+      "bhaishajya_ratnavali"
+    ]
+  },
+  {
+    "slug": "amritarishta",
+    "name_english": "Fermented Guduchi Tonic",
+    "name_sanskrit": "Amritarishta",
+    "formulation_type": "Asava/Arishta",
+    "description": "Classical Guduchi-led fermented preparation used in lingering fevers, post-viral fatigue, and immune recovery.",
+    "typical_dosage": "15-20 ml diluted with equal water twice daily after meals",
+    "anupana": "Equal quantity of lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Tikta, Katu, Madhura",
+      "guna": "Laghu",
+      "virya": "Ushna",
+      "vipaka": "Madhura",
+      "prabhava": "Jwaraghna, Agnideepana",
+      "dosha_effect": "Balances Tridosha, especially Pitta-Kapha in Jwara"
+    },
+    "indications": [
+      "fever",
+      "low-immunity-and-recurrent-infections",
+      "general-debility-and-fatigue",
+      "indigestion"
+    ],
+    "ingredients": [
+      {"herb_slug": "guduchi", "part_used": "Stem", "quantity_or_ratio": "Primary Kwatha", "role": "primary", "notes": "Fermented with Dashamoola, jaggery, and Prakshepa spices"},
+      {"herb_slug": "shunthi", "part_used": "Dried rhizome", "quantity_or_ratio": "Prakshepa", "role": "supporting", "notes": ""},
+      {"herb_slug": "maricha", "part_used": "Dried fruit", "quantity_or_ratio": "Prakshepa", "role": "supporting", "notes": ""},
+      {"herb_slug": "pippali", "part_used": "Dried fruit spike", "quantity_or_ratio": "Prakshepa", "role": "supporting", "notes": ""}
+    ],
+    "references": [
+      "bhaishajya_ratnavali"
+    ]
+  }
+]

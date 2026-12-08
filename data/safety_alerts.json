@@ -1,0 +1,152 @@
+[
+  {
+    "title": "Sweetened or jaggery-fermented base caution in Diabetes",
+    "condition": "diabetes",
+    "severity": "caution",
+    "min_age": null,
+    "max_age": null,
+    "gender_restriction": "",
+    "message": "Contains Sharkara (sugar), jaggery (Guda), or honey in a fermented/confection base. Monitor blood glucose closely or consult an Ayurvedic physician before use in diabetes.",
+    "herbs": [],
+    "formulations": [
+      "avipattikar-churna",
+      "chyawanprash-avaleha",
+      "ashwagandharishta",
+      "arjunarishta",
+      "amritarishta"
+    ]
+  },
+  {
+    "title": "Additive blood-glucose lowering caution",
+    "condition": "diabetes",
+    "severity": "info",
+    "min_age": null,
+    "max_age": null,
+    "gender_restriction": "",
+    "message": "Herbs such as Guduchi, Haridra, and Amalaki may enhance the glucose-lowering effect of prescription anti-diabetic medications. Monitor blood sugar to avoid hypoglycemia.",
+    "herbs": [
+      "guduchi",
+      "haridra",
+      "amalaki"
+    ],
+    "formulations": [
+      "triphala-churna",
+      "triphala-kwatha"
+    ]
+  },
+  {
+    "title": "Licorice glycyrrhizin contraindication in Hypertension",
+    "condition": "hypertension",
+    "severity": "contraindicated",
+    "min_age": null,
+    "max_age": null,
+    "gender_restriction": "",
+    "message": "Yashtimadhu (licorice) can cause sodium/water retention and potassium depletion, elevating blood pressure. Avoid prolonged or therapeutic use in hypertension.",
+    "herbs": [
+      "yashtimadhu"
+    ],
+    "formulations": [
+      "ashwagandharishta"
+    ]
+  },
+  {
+    "title": "Heating and stimulating herb caution in Hypertension",
+    "condition": "hypertension",
+    "severity": "caution",
+    "min_age": null,
+    "max_age": null,
+    "gender_restriction": "",
+    "message": "Ushna-virya pungent herbs and warming tonics may aggravate Pitta or elevate blood pressure in sensitive hypertensive individuals. Use only under clinical monitoring.",
+    "herbs": [
+      "shunthi",
+      "maricha",
+      "pippali",
+      "ashwagandha"
+    ],
+    "formulations": [
+      "trikatu-churna",
+      "yogaraja-guggulu"
+    ]
+  },
+  {
+    "title": "Purgative, Guggulu, and fermented Arishta contraindication in Pregnancy",
+    "condition": "pregnancy",
+    "severity": "contraindicated",
+    "min_age": null,
+    "max_age": null,
+    "gender_restriction": "female",
+    "message": "Strong Anulomana/purgative herbs (such as Haritaki/Triphala), Guggulu resins, and self-fermented Asava/Arishta liquids containing trace alcohol are traditionally contraindicated during pregnancy.",
+    "herbs": [
+      "haritaki",
+      "bibhitaki",
+      "guggulu"
+    ],
+    "formulations": [
+      "triphala-churna",
+      "triphala-kwatha",
+      "avipattikar-churna",
+      "yogaraja-guggulu",
+      "ashwagandharishta",
+      "arjunarishta",
+      "amritarishta"
+    ]
+  },
+  {
+    "title": "Therapeutic-dose Ushna herb caution in Pregnancy",
+    "condition": "pregnancy",
+    "severity": "caution",
+    "min_age": null,
+    "max_age": null,
+    "gender_restriction": "female",
+    "message": "Concentrated therapeutic doses of warming spices, adaptogens, and licorice should only be used during pregnancy under direct guidance of a qualified physician.",
+    "herbs": [
+      "ashwagandha",
+      "pippali",
+      "maricha",
+      "haridra",
+      "tulsi",
+      "yashtimadhu"
+    ],
+    "formulations": [
+      "trikatu-churna"
+    ]
+  },
+  {
+    "title": "Electrolyte and renal load caution in Kidney Issue",
+    "condition": "kidney_issue",
+    "severity": "caution",
+    "min_age": null,
+    "max_age": null,
+    "gender_restriction": "",
+    "message": "Patients with impaired renal function should use mineral-rich, resinous, or potassium-altering herbs cautiously under nephrologist/physician supervision.",
+    "herbs": [
+      "yashtimadhu",
+      "guggulu"
+    ],
+    "formulations": [
+      "yogaraja-guggulu",
+      "avipattikar-churna"
+    ]
+  },
+  {
+    "title": "Botanical and pungent spice sensitivity alert",
+    "condition": "allergy",
+    "severity": "info",
+    "min_age": null,
+    "max_age": null,
+    "gender_restriction": "",
+    "message": "Discontinue immediately if hives, itching, mucosal irritation, or gastric burning occurs. Individuals with known plant, resin, or spice allergies should test tolerance cautiously.",
+    "herbs": [
+      "shunthi",
+      "maricha",
+      "pippali",
+      "haridra",
+      "tulsi",
+      "guggulu"
+    ],
+    "formulations": [
+      "trikatu-churna",
+      "yogaraja-guggulu"
+    ]
+  }
+]

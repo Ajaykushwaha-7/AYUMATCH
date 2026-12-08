@@ -1,0 +1,436 @@
+[
+  {
+    "slug": "amalaki",
+    "name_english": "Indian Gooseberry",
+    "name_sanskrit": "Amalaki",
+    "botanical_name": "Emblica officinalis",
+    "part_used": "Fruit pericarp",
+    "description": "Premier Rasayana fruit prized for cooling Pitta, supporting digestion, ocular health, immunity, and healthy aging.",
+    "typical_dosage": "3-6 g churna daily",
+    "anupana": "Lukewarm water, honey, or ghee",
+    "is_active": true,
+    "properties": {
+      "rasa": "Amla, Madhura, Kashaya, Tikta, Katu",
+      "guna": "Laghu, Ruksha, Shita",
+      "virya": "Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Tridoshahara, Rasayana",
+      "dosha_effect": "Pacifies all three Doshas, especially Pitta"
+    },
+    "indications": [
+      "hyperacidity",
+      "constipation",
+      "elevated-blood-glucose",
+      "general-debility-and-fatigue",
+      "low-immunity-and-recurrent-infections"
+    ],
+    "references": [
+      "bhavaprakasha_haritakyadi",
+      "charaka_sutra",
+      "charaka_chikitsa"
+    ]
+  },
+  {
+    "slug": "haritaki",
+    "name_english": "Chebulic Myrobalan",
+    "name_sanskrit": "Haritaki",
+    "botanical_name": "Terminalia chebula",
+    "part_used": "Fruit pericarp",
+    "description": "Classical Anulomana and Rasayana herb supporting regular bowel motility, digestive fire, and Vata balance.",
+    "typical_dosage": "3-6 g churna at bedtime",
+    "anupana": "Lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Kashaya, Tikta, Madhura, Katu, Amla",
+      "guna": "Laghu, Ruksha",
+      "virya": "Ushna",
+      "vipaka": "Madhura",
+      "prabhava": "Tridoshahara, Anulomana",
+      "dosha_effect": "Balances Tridosha, especially Vata"
+    },
+    "indications": [
+      "constipation",
+      "indigestion",
+      "cough",
+      "elevated-blood-glucose"
+    ],
+    "references": [
+      "bhavaprakasha_haritakyadi",
+      "charaka_chikitsa"
+    ]
+  },
+  {
+    "slug": "bibhitaki",
+    "name_english": "Belleric Myrobalan",
+    "name_sanskrit": "Bibhitaki",
+    "botanical_name": "Terminalia bellirica",
+    "part_used": "Fruit pericarp",
+    "description": "Astringent, Kapha-pacifying myrobalan used in respiratory congestion, hoarseness, and bowel regulation.",
+    "typical_dosage": "3-5 g churna daily",
+    "anupana": "Honey or lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Kashaya",
+      "guna": "Ruksha, Laghu",
+      "virya": "Ushna",
+      "vipaka": "Madhura",
+      "prabhava": "Bhedana, Kaphahara",
+      "dosha_effect": "Pacifies Kapha and Pitta"
+    },
+    "indications": [
+      "cough",
+      "sore-throat-and-hoarseness",
+      "constipation",
+      "breathlessness"
+    ],
+    "references": [
+      "bhavaprakasha_haritakyadi",
+      "sushruta_sutra"
+    ]
+  },
+  {
+    "slug": "shunthi",
+    "name_english": "Dry Ginger",
+    "name_sanskrit": "Shunthi",
+    "botanical_name": "Zingiber officinale",
+    "part_used": "Dried rhizome",
+    "description": "Universal digestive stimulant (Vishwabheshaja) that kindles Agni, clears Ama, and relieves joint and respiratory coldness.",
+    "typical_dosage": "1-3 g churna daily",
+    "anupana": "Warm water or honey",
+    "is_active": true,
+    "properties": {
+      "rasa": "Katu",
+      "guna": "Laghu, Snigdha",
+      "virya": "Ushna",
+      "vipaka": "Madhura",
+      "prabhava": "Deepana, Pachana, Amahara",
+      "dosha_effect": "Pacifies Vata and Kapha"
+    },
+    "indications": [
+      "indigestion",
+      "cough",
+      "common-cold-and-nasal-congestion",
+      "joint-pain-and-stiffness",
+      "breathlessness"
+    ],
+    "references": [
+      "bhavaprakasha_haritakyadi",
+      "charaka_sutra"
+    ]
+  },
+  {
+    "slug": "maricha",
+    "name_english": "Black Pepper",
+    "name_sanskrit": "Maricha",
+    "botanical_name": "Piper nigrum",
+    "part_used": "Dried fruit",
+    "description": "Pungent, penetrating spice that clears Kapha obstruction in digestive and respiratory channels and enhances bioavailability.",
+    "typical_dosage": "500 mg - 1 g churna daily",
+    "anupana": "Honey or warm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Katu",
+      "guna": "Laghu, Tikshna, Ruksha",
+      "virya": "Ushna",
+      "vipaka": "Katu",
+      "prabhava": "Pramathi, Srotoshodhana",
+      "dosha_effect": "Pacifies Kapha and Vata; may increase Pitta"
+    },
+    "indications": [
+      "indigestion",
+      "cough",
+      "common-cold-and-nasal-congestion"
+    ],
+    "references": [
+      "bhavaprakasha_haritakyadi",
+      "sushruta_sutra"
+    ]
+  },
+  {
+    "slug": "pippali",
+    "name_english": "Long Pepper",
+    "name_sanskrit": "Pippali",
+    "botanical_name": "Piper longum",
+    "part_used": "Dried fruit spike",
+    "description": "Classic Yogavahi bioenhancer and respiratory rejuvenative for chronic cough, breathlessness, and sluggish metabolism.",
+    "typical_dosage": "500 mg - 1.5 g churna daily",
+    "anupana": "Honey or warm milk",
+    "is_active": true,
+    "properties": {
+      "rasa": "Katu",
+      "guna": "Laghu, Snigdha, Tikshna",
+      "virya": "Anushna-Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Yogavahi, Rasayana",
+      "dosha_effect": "Pacifies Vata and Kapha"
+    },
+    "indications": [
+      "cough",
+      "breathlessness",
+      "indigestion",
+      "fever"
+    ],
+    "references": [
+      "bhavaprakasha_haritakyadi",
+      "charaka_chikitsa"
+    ]
+  },
+  {
+    "slug": "haridra",
+    "name_english": "Turmeric",
+    "name_sanskrit": "Haridra",
+    "botanical_name": "Curcuma longa",
+    "part_used": "Rhizome",
+    "description": "Bitter-pungent Pramehaghna and Varnya rhizome used for skin inflammation, metabolic balance, and respiratory allergy.",
+    "typical_dosage": "1-3 g churna daily",
+    "anupana": "Warm water, milk, or honey",
+    "is_active": true,
+    "properties": {
+      "rasa": "Tikta, Katu",
+      "guna": "Ruksha, Laghu",
+      "virya": "Ushna",
+      "vipaka": "Katu",
+      "prabhava": "Varnya, Vishaghna, Pramehaghna",
+      "dosha_effect": "Pacifies Kapha and Vata"
+    },
+    "indications": [
+      "skin-inflammation-and-rashes",
+      "elevated-blood-glucose",
+      "common-cold-and-nasal-congestion",
+      "joint-pain-and-stiffness"
+    ],
+    "references": [
+      "bhavaprakasha_haritakyadi",
+      "charaka_sutra"
+    ]
+  },
+  {
+    "slug": "yashtimadhu",
+    "name_english": "Licorice",
+    "name_sanskrit": "Yashtimadhu",
+    "botanical_name": "Glycyrrhiza glabra",
+    "part_used": "Root and stolon",
+    "description": "Soothing sweet demulcent (Kanthya) traditionally used for sore throat, dry cough, gastric acidity, and voice strain.",
+    "typical_dosage": "2-4 g churna daily",
+    "anupana": "Warm milk, honey, or ghee",
+    "is_active": true,
+    "properties": {
+      "rasa": "Madhura",
+      "guna": "Guru, Snigdha",
+      "virya": "Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Kanthya, Balya",
+      "dosha_effect": "Pacifies Vata and Pitta"
+    },
+    "indications": [
+      "sore-throat-and-hoarseness",
+      "hyperacidity",
+      "cough",
+      "general-debility-and-fatigue"
+    ],
+    "references": [
+      "bhavaprakasha_haritakyadi",
+      "charaka_sutra"
+    ]
+  },
+  {
+    "slug": "guduchi",
+    "name_english": "Heart-leaved Moonseed (Giloy)",
+    "name_sanskrit": "Guduchi",
+    "botanical_name": "Tinospora cordifolia",
+    "part_used": "Stem",
+    "description": "Tridosha-balancing Amrita climber valued for fever management, immune resilience, and metabolic support.",
+    "typical_dosage": "3-6 g churna or 15-30 ml kwatha",
+    "anupana": "Lukewarm water or honey",
+    "is_active": true,
+    "properties": {
+      "rasa": "Tikta, Kashaya",
+      "guna": "Guru, Snigdha",
+      "virya": "Ushna",
+      "vipaka": "Madhura",
+      "prabhava": "Tridoshahara, Rasayana, Jwaraghna",
+      "dosha_effect": "Balances Vata, Pitta, and Kapha"
+    },
+    "indications": [
+      "fever",
+      "low-immunity-and-recurrent-infections",
+      "elevated-blood-glucose",
+      "joint-pain-and-stiffness",
+      "skin-inflammation-and-rashes"
+    ],
+    "references": [
+      "bhavaprakasha_guduchyadi",
+      "charaka_chikitsa",
+      "sushruta_sutra"
+    ]
+  },
+  {
+    "slug": "ashwagandha",
+    "name_english": "Winter Cherry",
+    "name_sanskrit": "Ashwagandha",
+    "botanical_name": "Withania somnifera",
+    "part_used": "Root",
+    "description": "Grounding Balya and Rasayana root supporting physical strength, stress adaptation, and restorative sleep.",
+    "typical_dosage": "3-6 g churna daily",
+    "anupana": "Warm milk or ghee",
+    "is_active": true,
+    "properties": {
+      "rasa": "Tikta, Kashaya, Madhura",
+      "guna": "Laghu, Snigdha",
+      "virya": "Ushna",
+      "vipaka": "Madhura",
+      "prabhava": "Balya, Rasayana, Nidrajanana",
+      "dosha_effect": "Pacifies Vata and Kapha"
+    },
+    "indications": [
+      "general-debility-and-fatigue",
+      "stress-and-anxiety",
+      "insomnia",
+      "joint-pain-and-stiffness",
+      "low-immunity-and-recurrent-infections"
+    ],
+    "references": [
+      "bhavaprakasha_guduchyadi",
+      "charaka_sutra"
+    ]
+  },
+  {
+    "slug": "shatavari",
+    "name_english": "Wild Asparagus",
+    "name_sanskrit": "Shatavari",
+    "botanical_name": "Asparagus racemosus",
+    "part_used": "Tuberous root",
+    "description": "Cooling nourishing Rasayana supporting gastric mucosal soothing, female reproductive vitality, and lactation.",
+    "typical_dosage": "3-6 g churna daily",
+    "anupana": "Warm milk or lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Madhura, Tikta",
+      "guna": "Guru, Snigdha",
+      "virya": "Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Stanyajanana, Rasayana, Balya",
+      "dosha_effect": "Pacifies Vata and Pitta"
+    },
+    "indications": [
+      "menstrual-discomfort-and-lactation-support",
+      "hyperacidity",
+      "general-debility-and-fatigue"
+    ],
+    "references": [
+      "bhavaprakasha_guduchyadi",
+      "charaka_sutra"
+    ]
+  },
+  {
+    "slug": "brahmi",
+    "name_english": "Water Hyssop",
+    "name_sanskrit": "Brahmi",
+    "botanical_name": "Bacopa monnieri",
+    "part_used": "Whole plant",
+    "description": "Foremost Medhya Rasayana herb supporting memory retention, mental clarity, and calm nervous system function.",
+    "typical_dosage": "2-4 g churna daily",
+    "anupana": "Ghee, warm milk, or lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Tikta, Kashaya, Madhura",
+      "guna": "Laghu, Sara",
+      "virya": "Shita",
+      "vipaka": "Madhura",
+      "prabhava": "Medhya",
+      "dosha_effect": "Pacifies Pitta and Kapha; calms Prana Vata"
+    },
+    "indications": [
+      "memory-and-concentration-issues",
+      "stress-and-anxiety",
+      "insomnia"
+    ],
+    "references": [
+      "bhavaprakasha_guduchyadi",
+      "charaka_chikitsa"
+    ]
+  },
+  {
+    "slug": "tulsi",
+    "name_english": "Holy Basil",
+    "name_sanskrit": "Tulsi",
+    "botanical_name": "Ocimum tenuiflorum",
+    "part_used": "Leaves and flowering tops",
+    "description": "Aromatic warming respiratory herb relieving nasal congestion, seasonal cough, and mild fever.",
+    "typical_dosage": "2-3 g dried leaf powder or 10-20 ml fresh juice",
+    "anupana": "Honey or warm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Katu, Tikta",
+      "guna": "Laghu, Ruksha, Tikshna",
+      "virya": "Ushna",
+      "vipaka": "Katu",
+      "prabhava": "Krimighna, Shwasahara",
+      "dosha_effect": "Pacifies Kapha and Vata"
+    },
+    "indications": [
+      "common-cold-and-nasal-congestion",
+      "cough",
+      "fever",
+      "sore-throat-and-hoarseness"
+    ],
+    "references": [
+      "bhavaprakasha_pushpadi"
+    ]
+  },
+  {
+    "slug": "arjuna",
+    "name_english": "Arjun Tree Bark",
+    "name_sanskrit": "Arjuna",
+    "botanical_name": "Terminalia arjuna",
+    "part_used": "Stem bark",
+    "description": "Classical Hridya astringent bark supporting cardiac muscle tone, healthy circulation, and Pitta-Kapha balance.",
+    "typical_dosage": "3-6 g bark powder (Kshirapaka or decoction)",
+    "anupana": "Warm milk or lukewarm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Kashaya",
+      "guna": "Laghu, Ruksha",
+      "virya": "Shita",
+      "vipaka": "Katu",
+      "prabhava": "Hridya",
+      "dosha_effect": "Pacifies Kapha and Pitta"
+    },
+    "indications": [
+      "cardiac-weakness-and-palpitations",
+      "general-debility-and-fatigue"
+    ],
+    "references": [
+      "bhavaprakasha_vatadi",
+      "charaka_sutra"
+    ]
+  },
+  {
+    "slug": "guggulu",
+    "name_english": "Indian Bdellium Resin",
+    "name_sanskrit": "Guggulu",
+    "botanical_name": "Commiphora mukul",
+    "part_used": "Purified oleo-gum resin (Shuddha Guggulu)",
+    "description": "Penetrating resinous Yogavahi used in Vata-Kapha joint stiffness, Ama clearance, and lipid metabolism.",
+    "typical_dosage": "500 mg - 1 g purified resin (typically in formulations)",
+    "anupana": "Warm water",
+    "is_active": true,
+    "properties": {
+      "rasa": "Tikta, Katu, Kashaya, Madhura",
+      "guna": "Laghu, Ruksha, Tikshna, Sukshma",
+      "virya": "Ushna",
+      "vipaka": "Katu",
+      "prabhava": "Yogavahi, Medohara, Sandhaniya",
+      "dosha_effect": "Pacifies Vata and Kapha"
+    },
+    "indications": [
+      "joint-pain-and-stiffness",
+      "skin-inflammation-and-rashes",
+      "elevated-blood-glucose"
+    ],
+    "references": [
+      "bhavaprakasha_karpuradi",
+      "sushruta_sutra"
+    ]
+  }
+]

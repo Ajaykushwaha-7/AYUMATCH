@@ -1,0 +1,248 @@
+[
+  {
+    "slug": "constipation",
+    "name": "Constipation",
+    "sanskrit_name": "Vibandha",
+    "category": "Gastrointestinal",
+    "description": "Difficulty in passing stools, infrequent bowel movements, or dry hard stools.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "hard stools", "language": "en"},
+      {"term": "irregular bowel movements", "language": "en"},
+      {"term": "kabz", "language": "hi"},
+      {"term": "vibandha", "language": "sa"}
+    ]
+  },
+  {
+    "slug": "hyperacidity",
+    "name": "Hyperacidity",
+    "sanskrit_name": "Amlapitta",
+    "category": "Gastrointestinal",
+    "description": "Burning sensation in the chest or upper abdomen, sour belching, and gastric acidity.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "acid reflux", "language": "en"},
+      {"term": "heartburn", "language": "en"},
+      {"term": "sour belching", "language": "en"},
+      {"term": "khatti dakar", "language": "hi"},
+      {"term": "amlapitta", "language": "sa"}
+    ]
+  },
+  {
+    "slug": "indigestion",
+    "name": "Indigestion",
+    "sanskrit_name": "Agnimandya / Ajirna",
+    "category": "Gastrointestinal",
+    "description": "Sluggish digestive fire resulting in heaviness after meals, bloating, flatulence, or poor appetite.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "bloating", "language": "en"},
+      {"term": "poor appetite", "language": "en"},
+      {"term": "dyspepsia", "language": "en"},
+      {"term": "gas and flatulence", "language": "en"},
+      {"term": "badhazmi", "language": "hi"}
+    ]
+  },
+  {
+    "slug": "cough",
+    "name": "Cough",
+    "sanskrit_name": "Kasa",
+    "category": "Respiratory",
+    "description": "Dry or productive cough associated with throat irritation or excess phlegm.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "dry cough", "language": "en"},
+      {"term": "productive cough", "language": "en"},
+      {"term": "khansi", "language": "hi"},
+      {"term": "kasa", "language": "sa"}
+    ]
+  },
+  {
+    "slug": "common-cold-and-nasal-congestion",
+    "name": "Common Cold and Nasal Congestion",
+    "sanskrit_name": "Pratishyaya",
+    "category": "Respiratory",
+    "description": "Blocked or runny nose, sneezing, and upper respiratory congestion.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "runny nose", "language": "en"},
+      {"term": "nasal blockage", "language": "en"},
+      {"term": "sinus congestion", "language": "en"},
+      {"term": "zukam", "language": "hi"}
+    ]
+  },
+  {
+    "slug": "breathlessness",
+    "name": "Breathlessness",
+    "sanskrit_name": "Shwasa",
+    "category": "Respiratory",
+    "description": "Labored breathing, mild wheezing, or airway congestion.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "shortness of breath", "language": "en"},
+      {"term": "wheezing", "language": "en"},
+      {"term": "shwasa", "language": "sa"}
+    ]
+  },
+  {
+    "slug": "sore-throat-and-hoarseness",
+    "name": "Sore Throat and Hoarseness",
+    "sanskrit_name": "Swarabheda / Kantha Roga",
+    "category": "Respiratory",
+    "description": "Throat irritation, dryness, or hoarseness of voice.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "throat pain", "language": "en"},
+      {"term": "hoarse voice", "language": "en"},
+      {"term": "gala kharab", "language": "hi"}
+    ]
+  },
+  {
+    "slug": "fever",
+    "name": "Fever",
+    "sanskrit_name": "Jwara",
+    "category": "Systemic",
+    "description": "Elevated body temperature accompanied by malaise, chills, or body ache.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "high temperature", "language": "en"},
+      {"term": "pyrexia", "language": "en"},
+      {"term": "bukhar", "language": "hi"},
+      {"term": "jwara", "language": "sa"}
+    ]
+  },
+  {
+    "slug": "general-debility-and-fatigue",
+    "name": "General Debility and Fatigue",
+    "sanskrit_name": "Daurbalya",
+    "category": "General / Rasayana",
+    "description": "Physical weakness, low stamina, and tiredness following illness or chronic stress.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "weakness", "language": "en"},
+      {"term": "low energy", "language": "en"},
+      {"term": "tiredness", "language": "en"},
+      {"term": "kamzori", "language": "hi"}
+    ]
+  },
+  {
+    "slug": "low-immunity-and-recurrent-infections",
+    "name": "Low Immunity and Recurrent Infections",
+    "sanskrit_name": "Ojakshaya",
+    "category": "General / Rasayana",
+    "description": "Reduced vitality and susceptibility to seasonal respiratory or systemic ailments.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "weak immunity", "language": "en"},
+      {"term": "frequent colds", "language": "en"},
+      {"term": "low vitality", "language": "en"}
+    ]
+  },
+  {
+    "slug": "stress-and-anxiety",
+    "name": "Stress and Anxiety",
+    "sanskrit_name": "Chittodvega",
+    "category": "Neurological / Mental",
+    "description": "Mental agitation, nervousness, worry, or stress-induced restlessness.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "mental tension", "language": "en"},
+      {"term": "nervousness", "language": "en"},
+      {"term": "restlessness", "language": "en"},
+      {"term": "chinta", "language": "hi"}
+    ]
+  },
+  {
+    "slug": "insomnia",
+    "name": "Insomnia",
+    "sanskrit_name": "Anidra",
+    "category": "Neurological / Mental",
+    "description": "Difficulty falling asleep or maintaining uninterrupted restful sleep.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "sleeplessness", "language": "en"},
+      {"term": "disturbed sleep", "language": "en"},
+      {"term": "neend na aana", "language": "hi"},
+      {"term": "anidra", "language": "sa"}
+    ]
+  },
+  {
+    "slug": "memory-and-concentration-issues",
+    "name": "Memory and Concentration Issues",
+    "sanskrit_name": "Smriti Daurbalya",
+    "category": "Neurological / Mental",
+    "description": "Poor recall, mental fatigue, and difficulty sustaining focus.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "brain fog", "language": "en"},
+      {"term": "forgetfulness", "language": "en"},
+      {"term": "poor focus", "language": "en"}
+    ]
+  },
+  {
+    "slug": "joint-pain-and-stiffness",
+    "name": "Joint Pain and Stiffness",
+    "sanskrit_name": "Sandhivata / Amavata",
+    "category": "Musculoskeletal",
+    "description": "Aching, stiffness, or swelling in joints aggravated by cold or ama accumulation.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "arthritis pain", "language": "en"},
+      {"term": "joint swelling", "language": "en"},
+      {"term": "knee pain", "language": "en"},
+      {"term": "jodon ka dard", "language": "hi"}
+    ]
+  },
+  {
+    "slug": "elevated-blood-glucose",
+    "name": "Elevated Blood Glucose",
+    "sanskrit_name": "Prameha",
+    "category": "Metabolic",
+    "description": "Metabolic imbalance marked by raised blood sugar and excessive urination.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "high blood sugar", "language": "en"},
+      {"term": "frequent urination", "language": "en"},
+      {"term": "madhumeha", "language": "sa"}
+    ]
+  },
+  {
+    "slug": "cardiac-weakness-and-palpitations",
+    "name": "Cardiac Weakness and Palpitations",
+    "sanskrit_name": "Hridroga",
+    "category": "Cardiovascular",
+    "description": "Supportive indication for cardiac tone, mild palpitations, and circulatory fatigue.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "heart weakness", "language": "en"},
+      {"term": "palpitations", "language": "en"},
+      {"term": "hridroga", "language": "sa"}
+    ]
+  },
+  {
+    "slug": "skin-inflammation-and-rashes",
+    "name": "Skin Inflammation and Rashes",
+    "sanskrit_name": "Twak Vikara / Kushtha",
+    "category": "Dermatological",
+    "description": "Pruritus, redness, allergic skin irritation, or inflammatory skin eruptions.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "itching", "language": "en"},
+      {"term": "skin rash", "language": "en"},
+      {"term": "khujli", "language": "hi"}
+    ]
+  },
+  {
+    "slug": "menstrual-discomfort-and-lactation-support",
+    "name": "Menstrual Discomfort and Lactation Support",
+    "sanskrit_name": "Artava Vikara / Stanyalpata",
+    "category": "Reproductive",
+    "description": "Female reproductive tonic indication for cycle balance and postpartum lactation support.",
+    "is_active": true,
+    "synonyms": [
+      {"term": "menstrual cramps", "language": "en"},
+      {"term": "low breast milk", "language": "en"},
+      {"term": "hormonal fatigue", "language": "en"}
+    ]
+  }
+]

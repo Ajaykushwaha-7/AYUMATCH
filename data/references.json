@@ -1,0 +1,101 @@
+[
+  {
+    "key": "bhavaprakasha_haritakyadi",
+    "text_name": "Bhavaprakasha Nighantu",
+    "section": "Haritakyadi Varga",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Classical Nighantu descriptions for Haritaki, Bibhitaki, Amalaki, Shunthi, Maricha, Pippali, Haridra, and Yashtimadhu. Exact verse numbers pending manual verification."
+  },
+  {
+    "key": "bhavaprakasha_guduchyadi",
+    "text_name": "Bhavaprakasha Nighantu",
+    "section": "Guduchyadi Varga",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Classical Nighantu descriptions for Guduchi, Ashwagandha, Shatavari, and Brahmi. Exact verse numbers pending manual verification."
+  },
+  {
+    "key": "bhavaprakasha_pushpadi",
+    "text_name": "Bhavaprakasha Nighantu",
+    "section": "Pushpa Varga",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Classical Nighantu section covering aromatic/sacred plants including Tulsi. Exact verse numbers pending manual verification."
+  },
+  {
+    "key": "bhavaprakasha_vatadi",
+    "text_name": "Bhavaprakasha Nighantu",
+    "section": "Vatadi Varga",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Classical Nighantu section covering bark trees including Arjuna. Exact verse numbers pending manual verification."
+  },
+  {
+    "key": "bhavaprakasha_karpuradi",
+    "text_name": "Bhavaprakasha Nighantu",
+    "section": "Karpuradi Varga",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Classical Nighantu section covering resins and aromatics including Guggulu. Exact verse numbers pending manual verification."
+  },
+  {
+    "key": "charaka_sutra",
+    "text_name": "Charaka Samhita",
+    "section": "Sutra Sthana",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Mahakashaya / Agrya / Dravya classifications (Shadvirechanashatashritiya and Annapana chapters). Exact chapter and verse numbers pending manual verification."
+  },
+  {
+    "key": "charaka_chikitsa",
+    "text_name": "Charaka Samhita",
+    "section": "Chikitsa Sthana",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Classical therapeutics including Rasayana (Chyawanprash), Jwara, Kasa, and Vatavyadhi formulations. Exact chapter and verse numbers pending manual verification."
+  },
+  {
+    "key": "sushruta_sutra",
+    "text_name": "Sushruta Samhita",
+    "section": "Sutra Sthana",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Dravyasangrahaniya Gana groupings (Triphala, Trikatu, Guduchyadi). Exact chapter and verse numbers pending manual verification."
+  },
+  {
+    "key": "sharangadhara_madhyama",
+    "text_name": "Sharangadhara Samhita",
+    "section": "Madhyama Khanda",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Classical pharmaceutical preparations including Churna, Kwatha, and Vati Kalpana (Triphala Churna, Trikatu Churna, Triphala Kwatha, Yogaraja Guggulu). Exact chapter and verse numbers pending manual verification."
+  },
+  {
+    "key": "ashtanga_hridaya_chikitsa",
+    "text_name": "Ashtanga Hridaya",
+    "section": "Chikitsa Sthana",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Classical Chikitsa references including Brahmi Ghrita and supportive herbal formulations. Exact chapter and verse numbers pending manual verification."
+  },
+  {
+    "key": "bhaishajya_ratnavali",
+    "text_name": "Other",
+    "section": "Bhaishajya Ratnavali",
+    "chapter": "",
+    "verse": "",
+    "verified": false,
+    "notes": "Classical compendium reference for Avipattikar Churna, Ashwagandharishta, Arjunarishta, and Amritarishta. Exact Adhikara and verse numbers pending manual verification."
+  }
+]
