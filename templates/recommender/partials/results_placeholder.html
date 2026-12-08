@@ -1,0 +1,59 @@
+{% if form.errors %}
+<div class="alert-error" role="alert">
+    <h3>Please check your input</h3>
+    <ul>
+        {% for field in form %}
+            {% for error in field.errors %}
+                <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+            {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% elif submitted %}
+<article class="results-card" aria-labelledby="placeholder-results-heading">
+    <div class="results-header">
+        <h2 id="placeholder-results-heading" class="card-heading">Submitted Assessment Summary</h2>
+        <span class="phase-badge">Placeholder Endpoint (Phase 4)</span>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-item" style="grid-column: 1 / -1;">
+            <span class="summary-item-label">Reported Symptoms</span>
+            <span class="summary-item-value">{{ submitted.symptoms }}</span>
+        </div>
+
+        <div class="summary-item">
+            <span class="summary-item-label">Age</span>
+            <span class="summary-item-value">
+                {% if submitted.age %}{{ submitted.age }} years{% else %}Not specified{% endif %}
+            </span>
+        </div>
+
+        <div class="summary-item">
+            <span class="summary-item-label">Gender</span>
+            <span class="summary-item-value">{{ submitted.gender }}</span>
+        </div>
+
+        <div class="summary-item">
+            <span class="summary-item-label">Existing Conditions</span>
+            {% if submitted.conditions %}
+                <div class="tag-list">
+                    {% for condition in submitted.conditions %}
+                        <span class="tag-chip">{{ condition }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <span class="summary-item-value">None selected</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="placeholder-note">
+        HTMX submission received cleanly. In the next phase, symptom extraction, classical
+        herb/formulation matching, and safety alert filtering will appear here.
+    </p>
+</article>
+{% endif %}

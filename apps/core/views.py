@@ -1,10 +1,15 @@
+"""Views for the core landing and health endpoints."""
+
 from django.http import JsonResponse
 from django.shortcuts import render
 
+from apps.recommender.forms import SymptomIntakeForm
+
 
 def home(request):
-    """Render the landing page (full intake UI will be wired in a later phase)."""
-    return render(request, "core/home.html")
+    """Render the Ayurvedic symptom assessment intake page."""
+    form = SymptomIntakeForm()
+    return render(request, "core/home.html", {"form": form})
 
 
 def health_check(request):

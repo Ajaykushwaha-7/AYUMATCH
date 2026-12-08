@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — Submitted Assessment{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'core:home' %}" class="btn-secondary">&larr; Back to Symptom Form</a>
+</div>
+{% include "recommender/partials/results_placeholder.html" %}
+{% endblock %}

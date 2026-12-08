@@ -1,13 +1,10 @@
-from django.http import HttpResponse
 from django.urls import path
+
+from . import views
 
 app_name = "recommender"
 
-
-def _placeholder(request):
-    return HttpResponse("Recommender endpoints will be implemented in the next phase.")
-
-
 urlpatterns = [
-    path("", _placeholder, name="index"),
+    path("", views.results, name="index"),
+    path("results/", views.results, name="results"),
 ]

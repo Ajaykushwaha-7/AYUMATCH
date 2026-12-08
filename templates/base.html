@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AyuMatch — Classical Ayurvedic Decision Support{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/ayumatch.css' %}">
+    <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <div class="page-shell">
+        <header class="site-header">
+            <div class="container header-inner">
+                <a href="{% url 'core:home' %}" class="brand" aria-label="AyuMatch Home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 21c-4.5-2.5-7-6.5-7-11 0-3.5 3-6.5 7-7 4 .5 7 3.5 7 7 0 4.5-2.5 8.5-7 11Z"/>
+                            <path d="M12 3v18"/>
+                            <path d="M12 11c2-1.5 3.5-2.5 4.5-4"/>
+                            <path d="M12 14c-2-1.5-3.5-2.5-4.5-4"/>
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-name">AyuMatch</span>
+                        <span class="brand-tagline">Classical Ayurvedic Decision Support</span>
+                    </span>
+                </a>
+                <nav class="site-nav" aria-label="Primary Navigation">
+                    <a href="{% url 'core:home' %}" class="nav-link">Symptom Assessment</a>
+                    <a href="/admin/" class="nav-link nav-link-subtle">Knowledge Admin</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="site-main">
+            <div class="container">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+        <footer class="site-footer" role="contentinfo">
+            <div class="container">
+                <div class="disclaimer-box">
+                    <strong class="disclaimer-label">Educational &amp; Medical Disclaimer</strong>
+                    <p class="disclaimer-text">
+                        {{ medical_disclaimer|default:"This tool is for educational reference only and is not a substitute for professional medical advice, diagnosis, or treatment." }}
+                    </p>
+                </div>
+                <p class="footer-meta">
+                    AyuMatch &middot; Grounded in Classical Ayurvedic Materia Medica (Dravyaguna &amp; Samhita References)
+                </p>
+            </div>
+        </footer>
+    </div>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

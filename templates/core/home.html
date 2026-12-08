@@ -1,14 +1,87 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AyuMatch — Classical Ayurvedic Decision Support</title>
-</head>
-<body>
-    <main>
-        <h1>AyuMatch</h1>
-        <p>Django project scaffolded. Use <a href="/admin/">/admin/</a> to manage the Ayurvedic knowledge base.</p>
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — Ayurvedic Symptom Assessment{% endblock %}
+
+{% block content %}
+<section class="hero-intro">
+    <span class="hero-eyebrow">Classical Dravyaguna Reference</span>
+    <h1 class="hero-title">Explore Classical Ayurvedic Herbs &amp; Formulations</h1>
+    <p class="hero-subtitle">
+        Describe your symptoms below along with optional age, gender, and existing health
+        conditions. AyuMatch prepares your assessment for classical knowledge-base matching
+        and safety screening.
+    </p>
+</section>
+
+<section class="card" aria-labelledby="intake-heading">
+    <h2 id="intake-heading" class="card-heading">Symptom &amp; Safety Intake Form</h2>
+    <p class="card-lead">
+        Fields marked with <span class="required-mark">*</span> are required.
+    </p>
+
+    <form
+        class="intake-form"
+        method="post"
+        action="{% url 'recommender:results' %}"
+        hx-post="{% url 'recommender:results' %}"
+        hx-target="#results-container"
+        hx-swap="innerHTML"
+        hx-indicator="#submit-indicator"
+    >
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.symptoms.id_for_label }}" class="form-label">
+                {{ form.symptoms.label }} <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            {{ form.symptoms }}
+            {% if form.symptoms.help_text %}
+                <p class="field-hint">{{ form.symptoms.help_text }}</p>
+            {% endif %}
+        </div>
+
+        <div class="form-row-two">
+            <div class="form-group">
+                <label for="{{ form.age.id_for_label }}" class="form-label">
+                    {{ form.age.label }}
+                </label>
+                {{ form.age }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.gender.id_for_label }}" class="form-label">
+                    {{ form.gender.label }}
+                </label>
+                {{ form.gender }}
+            </div>
+        </div>
+
+        <fieldset class="conditions-fieldset">
+            <legend>{{ form.conditions.label }}</legend>
+            {% if form.conditions.help_text %}
+                <p class="field-hint">{{ form.conditions.help_text }}</p>
+            {% endif %}
+            <div class="conditions-grid">
+                {% for checkbox in form.conditions %}
+                    <label class="condition-pill" for="{{ checkbox.id_for_label }}">
+                        {{ checkbox.tag }}
+                        <span>{{ checkbox.choice_label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </fieldset>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                Analyze Symptoms
+            </button>
+            <span id="submit-indicator" class="htmx-indicator" role="status" aria-live="polite">
+                <span class="spinner-dot" aria-hidden="true"></span>
+                Preparing assessment...
+            </span>
+        </div>
+    </form>
+</section>
+
+<section id="results-container" class="results-region" aria-live="polite"></section>
+{% endblock %}
