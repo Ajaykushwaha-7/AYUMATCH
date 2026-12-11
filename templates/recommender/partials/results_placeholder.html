@@ -13,10 +13,14 @@
     </ul>
 </div>
 {% elif submitted %}
-<article class="results-card" aria-labelledby="placeholder-results-heading">
+<article class="results-card" aria-labelledby="matched-symptoms-heading">
     <div class="results-header">
-        <h2 id="placeholder-results-heading" class="card-heading">Submitted Assessment Summary</h2>
-        <span class="phase-badge">Placeholder Endpoint (Phase 4)</span>
+        <h2 id="matched-symptoms-heading" class="card-heading">Ayurvedic Assessment &amp; Recommendations</h2>
+        {% if extraction.used_gemini %}
+            <span class="phase-badge">Symptom Match: Gemini AI</span>
+        {% else %}
+            <span class="phase-badge phase-badge-fallback">Symptom Match: Keyword Fallback</span>
+        {% endif %}
     </div>
 
     <div class="summary-grid">
@@ -51,9 +55,211 @@
         </div>
     </div>
 
-    <p class="placeholder-note">
-        HTMX submission received cleanly. In the next phase, symptom extraction, classical
-        herb/formulation matching, and safety alert filtering will appear here.
-    </p>
+    <section class="matched-section" aria-label="Extracted Symptoms">
+        <h3 class="matched-subheading">
+            Matched Classical Symptoms ({{ extraction.matched_symptoms|length }})
+        </h3>
+
+        {% if extraction.matched_symptoms %}
+            <div class="matched-symptom-list">
+                {% for symptom in extraction.matched_symptoms %}
+                    <div class="matched-symptom-card">
+                        <div class="matched-symptom-top">
+                            <strong class="matched-symptom-name">{{ symptom.name }}</strong>
+                            {% if symptom.category %}
+                                <span class="category-chip">{{ symptom.category }}</span>
+                            {% endif %}
+                        </div>
+                        {% if symptom.sanskrit_name %}
+                            <div class="matched-symptom-sanskrit">
+                                Ayurvedic Term: <em>{{ symptom.sanskrit_name }}</em>
+                            </div>
+                        {% endif %}
+                        {% if symptom.description %}
+                            <p class="matched-symptom-desc">{{ symptom.description }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-match-box">
+                No matching remedy found for your description in our classical knowledge base. Please consult a qualified Ayurvedic practitioner for personalized guidance.
+            </div>
+        {% endif %}
+    </section>
+
+    {% if extraction.matched_symptoms %}
+        {% if not bundle.formulations and not bundle.herbs %}
+            <section class="matched-section" aria-label="No Matching Remedies">
+                <div class="empty-match-box">
+                    No matching remedy found for these symptoms in our current knowledge base. Please consult a qualified Ayurvedic practitioner for personalized guidance.
+                </div>
+            </section>
+        {% else %}
+            <section class="matched-section" aria-label="Safety Screening Summary">
+                <h3 class="matched-subheading">Safety Screening Summary</h3>
+                {% if bundle.triggered_alerts %}
+                    <div class="safety-summary-stack">
+                        {% for alert in bundle.triggered_alerts %}
+                            <div class="safety-banner safety-banner-{{ alert.severity }}">
+                                <div class="safety-banner-head">
+                                    <span class="severity-badge severity-{{ alert.severity }}">
+                                        {{ alert.get_severity_display }}
+                                    </span>
+                                    <strong>{{ alert.title }}</strong>
+                                    <span class="condition-tag">{{ alert.get_condition_display }}</span>
+                                </div>
+                                <p class="safety-banner-msg">{{ alert.message }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% elif submitted.conditions %}
+                    <div class="safety-clear-box">
+                        No specific contraindications or condition warnings were triggered for your selected health conditions in the matched items below. Always confirm with an Ayurvedic practitioner.
+                    </div>
+                {% else %}
+                    <div class="safety-neutral-box">
+                        No existing health conditions were selected. If you have diabetes, hypertension, pregnancy, kidney issues, or allergies, select them in the form above to screen for contraindications.
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="matched-section" aria-label="Recommended Classical Formulations">
+                <h3 class="matched-subheading">
+                    Recommended Classical Formulations ({{ bundle.formulations|length }})
+                </h3>
+
+                {% if bundle.formulations %}
+                    <div class="rec-stack">
+                        {% for rec in bundle.formulations %}
+                            <article class="rec-card {% if rec.is_contraindicated %}rec-card-contraindicated{% endif %}">
+                                <div class="rec-card-header">
+                                    <div>
+                                        <h4 class="rec-title">
+                                            {{ rec.item.name_sanskrit }}
+                                            <span class="rec-subtitle">({{ rec.item.name_english }})</span>
+                                        </h4>
+                                        <div class="rec-badges-row">
+                                            <span class="type-chip">{{ rec.item.get_formulation_type_display }}</span>
+                                            <span class="type-chip">
+                                                Matches {{ rec.matched_indications|length }} symptom{{ rec.matched_indications|length|pluralize }}
+                                            </span>
+                                            {% if rec.is_contraindicated %}
+                                                <span class="severity-badge severity-contraindicated">Contraindicated for Selected Profile</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="indication-match-list">
+                                        {% for sym in rec.matched_indications %}
+                                            <span class="indication-chip">Addresses: {{ sym.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                {% if rec.item.description %}
+                                    <p class="rec-desc">{{ rec.item.description }}</p>
+                                {% endif %}
+
+                                <div class="dosage-row">
+                                    {% if rec.item.typical_dosage %}
+                                        <div><strong>Typical Classical Dosage:</strong> {{ rec.item.typical_dosage }}</div>
+                                    {% endif %}
+                                    {% if rec.item.anupana %}
+                                        <div><strong>Anupana (Vehicle):</strong> {{ rec.item.anupana }}</div>
+                                    {% endif %}
+                                </div>
+
+                                {% if rec.ingredients %}
+                                    <div class="ingredients-block">
+                                        <strong>Key Classical Ingredients:</strong>
+                                        <div class="ingredient-chips">
+                                            {% for ing in rec.ingredients %}
+                                                <span class="ingredient-chip">
+                                                    {{ ing.herb.name_sanskrit }}{% if ing.quantity_or_ratio %} ({{ ing.quantity_or_ratio }}){% endif %}
+                                                </span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                {% include "recommender/partials/_recommendation_meta.html" with rec=rec %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-match-box">
+                        No compound formulations in the current dataset are linked directly to these symptoms.
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="matched-section" aria-label="Recommended Single Herbs">
+                <h3 class="matched-subheading">
+                    Recommended Single Herbs ({{ bundle.herbs|length }})
+                </h3>
+
+                {% if bundle.herbs %}
+                    <div class="rec-stack">
+                        {% for rec in bundle.herbs %}
+                            <article class="rec-card {% if rec.is_contraindicated %}rec-card-contraindicated{% endif %}">
+                                <div class="rec-card-header">
+                                    <div>
+                                        <h4 class="rec-title">
+                                            {{ rec.item.name_sanskrit }}
+                                            <span class="rec-subtitle">({{ rec.item.name_english }})</span>
+                                        </h4>
+                                        <div class="rec-badges-row">
+                                            {% if rec.item.botanical_name %}
+                                                <span class="botanical-name"><em>{{ rec.item.botanical_name }}</em></span>
+                                            {% endif %}
+                                            {% if rec.item.part_used %}
+                                                <span class="type-chip">Part: {{ rec.item.part_used }}</span>
+                                            {% endif %}
+                                            <span class="type-chip">
+                                                Matches {{ rec.matched_indications|length }} symptom{{ rec.matched_indications|length|pluralize }}
+                                            </span>
+                                            {% if rec.is_contraindicated %}
+                                                <span class="severity-badge severity-contraindicated">Contraindicated for Selected Profile</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="indication-match-list">
+                                        {% for sym in rec.matched_indications %}
+                                            <span class="indication-chip">Addresses: {{ sym.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                {% if rec.item.description %}
+                                    <p class="rec-desc">{{ rec.item.description }}</p>
+                                {% endif %}
+
+                                <div class="dosage-row">
+                                    {% if rec.item.typical_dosage %}
+                                        <div><strong>Typical Classical Dosage:</strong> {{ rec.item.typical_dosage }}</div>
+                                    {% endif %}
+                                    {% if rec.item.anupana %}
+                                        <div><strong>Anupana (Vehicle):</strong> {{ rec.item.anupana }}</div>
+                                    {% endif %}
+                                </div>
+
+                                {% include "recommender/partials/_recommendation_meta.html" with rec=rec %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-match-box">
+                        No single herbs in the current dataset are linked directly to these symptoms.
+                    </div>
+                {% endif %}
+            </section>
+        {% endif %}
+    {% endif %}
+
+    {% if bundle.report %}
+        <p class="placeholder-note">
+            Saved assessment snapshot ID: <code>{{ bundle.report.id }}</code>
+        </p>
+    {% endif %}
 </article>
 {% endif %}

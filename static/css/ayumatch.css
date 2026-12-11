@@ -516,6 +516,399 @@ textarea.form-control {
     color: var(--ink-secondary);
 }
 
+.phase-badge-fallback {
+    color: #713e15;
+    background-color: var(--earth-ochre-soft);
+    border-color: #e4c493;
+}
+
+.matched-section {
+    margin-top: 1.25rem;
+}
+
+.matched-subheading {
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    color: var(--green-deep);
+    margin: 0 0 0.75rem;
+}
+
+.matched-symptom-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.85rem;
+}
+
+.matched-symptom-card {
+    background-color: var(--bg-sage-soft);
+    border: 1px solid var(--border-sage);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1rem;
+}
+
+.matched-symptom-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.matched-symptom-name {
+    color: var(--green-deep);
+    font-size: 0.98rem;
+}
+
+.category-chip {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--green-primary);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-sage);
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+}
+
+.matched-symptom-sanskrit {
+    margin-top: 0.3rem;
+    font-size: 0.84rem;
+    color: var(--earth-terracotta);
+    font-weight: 500;
+}
+
+.matched-symptom-desc {
+    margin: 0.45rem 0 0;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+}
+
+.empty-match-box {
+    background-color: var(--earth-ochre-soft);
+    border: 1px solid #e4c493;
+    border-radius: var(--radius-md);
+    padding: 0.95rem 1.05rem;
+    font-size: 0.9rem;
+    color: #5d3716;
+}
+
+/* Safety Screening Banners */
+.safety-summary-stack,
+.rec-alerts,
+.rec-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.rec-alerts {
+    margin: 0.85rem 0;
+}
+
+.safety-banner {
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border-soft);
+    border-left-width: 5px;
+}
+
+.safety-banner-contraindicated {
+    background-color: var(--danger-bg);
+    border-color: var(--danger-border);
+    border-left-color: var(--danger-text);
+    color: #611d15;
+}
+
+.safety-banner-caution {
+    background-color: #fff7e6;
+    border-color: #e4c17a;
+    border-left-color: #b76b15;
+    color: #5d3710;
+}
+
+.safety-banner-info {
+    background-color: #eef5f8;
+    border-color: #b4d1df;
+    border-left-color: #2c6d8c;
+    color: #1f485c;
+}
+
+.safety-banner-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+}
+
+.safety-banner-msg {
+    margin: 0;
+    font-size: 0.88rem;
+}
+
+.severity-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.16rem 0.52rem;
+    border-radius: 999px;
+}
+
+.severity-contraindicated {
+    background-color: #8c2f23;
+    color: #fffdf8;
+}
+
+.severity-caution {
+    background-color: #b76b15;
+    color: #fffdf8;
+}
+
+.severity-info {
+    background-color: #2c6d8c;
+    color: #fffdf8;
+}
+
+.condition-tag {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.safety-clear-box {
+    background-color: var(--bg-sage-soft);
+    border: 1px solid var(--border-sage);
+    border-left: 4px solid var(--green-primary);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    color: var(--green-deep);
+}
+
+.safety-neutral-box {
+    background-color: var(--bg-sand);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+}
+
+/* Recommendation Cards */
+.rec-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-top: 3px solid var(--green-primary);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 3px 10px rgba(31, 66, 46, 0.04);
+}
+
+.rec-card-contraindicated {
+    border-color: var(--danger-border);
+    border-top-color: var(--danger-text);
+    background-color: #fffaf9;
+}
+
+.rec-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.rec-title {
+    margin: 0;
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.12rem;
+    color: var(--green-deep);
+}
+
+.rec-subtitle {
+    font-weight: 400;
+    font-size: 0.95rem;
+    color: var(--ink-secondary);
+}
+
+.rec-badges-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+}
+
+.botanical-name {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+}
+
+.type-chip {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--green-deep);
+    background-color: var(--bg-sage-soft);
+    border: 1px solid var(--border-sage);
+    padding: 0.14rem 0.52rem;
+    border-radius: 999px;
+}
+
+.indication-match-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.indication-chip {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--green-deep);
+    background-color: var(--bg-sage-tint);
+    border: 1px solid var(--border-sage);
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+}
+
+.rec-desc {
+    margin: 0.75rem 0 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+}
+
+.dosage-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+    padding: 0.65rem 0.85rem;
+    background-color: var(--bg-sand);
+    border-radius: var(--radius-sm);
+    font-size: 0.87rem;
+    color: var(--ink-primary);
+}
+
+.ingredients-block {
+    margin-top: 0.8rem;
+    font-size: 0.86rem;
+    color: var(--ink-primary);
+}
+
+.ingredient-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+    margin-top: 0.38rem;
+}
+
+.ingredient-chip {
+    font-size: 0.8rem;
+    background-color: var(--bg-sage-soft);
+    border: 1px solid var(--border-sage);
+    color: var(--green-deep);
+    padding: 0.15rem 0.52rem;
+    border-radius: var(--radius-sm);
+}
+
+/* Dravyaguna Properties Grid */
+.props-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+}
+
+.prop-cell {
+    background-color: #faf7f0;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.7rem;
+}
+
+.prop-cell-wide {
+    grid-column: span 2;
+}
+
+.prop-label {
+    display: block;
+    font-size: 0.71rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+}
+
+.prop-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+}
+
+/* References */
+.ref-block {
+    margin-top: 0.85rem;
+    padding-top: 0.7rem;
+    border-top: 1px dashed var(--border-soft);
+}
+
+.ref-heading {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    margin-bottom: 0.35rem;
+}
+
+.ref-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+}
+
+.ref-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.ref-status {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.1rem 0.48rem;
+    border-radius: 999px;
+}
+
+.ref-verified {
+    background-color: var(--bg-sage-tint);
+    color: var(--green-deep);
+    border: 1px solid var(--border-sage);
+}
+
+.ref-unverified {
+    background-color: var(--earth-ochre-soft);
+    color: #713e15;
+    border: 1px solid #e4c493;
+}
+
+@media (max-width: 640px) {
+    .prop-cell-wide {
+        grid-column: span 1;
+    }
+}
+
 /* Footer */
 .site-footer {
     background-color: var(--bg-sand);
