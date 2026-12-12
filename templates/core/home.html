@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}AyuMatch — Ayurvedic Symptom Assessment{% endblock %}
 
@@ -11,6 +12,61 @@
         conditions. AyuMatch prepares your assessment for classical knowledge-base matching
         and safety screening.
     </p>
+</section>
+
+<section class="botanical-gallery" aria-labelledby="botanical-gallery-heading">
+    <div class="gallery-heading-row">
+        <div>
+            <span class="gallery-eyebrow">Materia Medica</span>
+            <h2 id="botanical-gallery-heading" class="gallery-title">Featured Ayurvedic Botanicals</h2>
+        </div>
+        <p class="gallery-lead">A visual guide to commonly referenced classical herbs.</p>
+    </div>
+
+    <div class="botanical-grid">
+        <figure class="botanical-card">
+            <img src="{% static 'images/ashwagandha.svg' %}" alt="Ashwagandha botanical illustration">
+            <figcaption>
+                <span>Ashwagandha</span>
+                <small>Withania somnifera</small>
+            </figcaption>
+        </figure>
+        <figure class="botanical-card">
+            <img src="{% static 'images/turmeric.svg' %}" alt="Turmeric botanical illustration">
+            <figcaption>
+                <span>Haridra</span>
+                <small>Curcuma longa</small>
+            </figcaption>
+        </figure>
+        <figure class="botanical-card">
+            <img src="{% static 'images/tulsi.svg' %}" alt="Tulsi botanical illustration">
+            <figcaption>
+                <span>Tulsi</span>
+                <small>Ocimum sanctum</small>
+            </figcaption>
+        </figure>
+        <figure class="botanical-card">
+            <img src="{% static 'images/neem.svg' %}" alt="Neem botanical illustration">
+            <figcaption>
+                <span>Nimba</span>
+                <small>Azadirachta indica</small>
+            </figcaption>
+        </figure>
+        <figure class="botanical-card">
+            <img src="{% static 'images/brahmi.svg' %}" alt="Brahmi botanical illustration">
+            <figcaption>
+                <span>Brahmi</span>
+                <small>Bacopa monnieri</small>
+            </figcaption>
+        </figure>
+        <figure class="botanical-card">
+            <img src="{% static 'images/triphala.svg' %}" alt="Triphala fruits botanical illustration">
+            <figcaption>
+                <span>Triphala</span>
+                <small>Three-fruit formulation</small>
+            </figcaption>
+        </figure>
+    </div>
 </section>
 
 <section class="card" aria-labelledby="intake-heading">
