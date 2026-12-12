@@ -30,6 +30,11 @@ class RecommendationReport(models.Model):
         blank=True,
         help_text="Structured symptom terms returned by Gemini / fallback extractor.",
     )
+    ai_recommendations = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Structured Gemini recommendation output for later report/PDF rendering.",
+    )
     matched_symptoms = models.ManyToManyField(
         "materia_medica.Symptom",
         related_name="recommendation_reports",

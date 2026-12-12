@@ -13,6 +13,14 @@
     </ul>
 </div>
 {% elif submitted %}
+{% if ai_recommendations %}
+    {% include "recommender/partials/ai_recommendations.html" %}
+{% else %}
+{% if ai_unavailable %}
+    <p class="ai-fallback-note" role="status">
+        AI unavailable, showing database results{% if ai_unavailable_reason %} ({{ ai_unavailable_reason }}){% endif %}{% if ai_model_name %} — model: {{ ai_model_name }}{% endif %}
+    </p>
+{% endif %}
 <article class="results-card" aria-labelledby="matched-symptoms-heading">
     <div class="results-header">
         <h2 id="matched-symptoms-heading" class="card-heading">Ayurvedic Assessment &amp; Recommendations</h2>
@@ -83,7 +91,7 @@
             </div>
         {% else %}
             <div class="empty-match-box">
-                No matching remedy found for your description in our classical knowledge base. Please consult a qualified Ayurvedic practitioner for personalized guidance.
+                No matching symptoms were found in our classical knowledge base. Please consult a qualified Ayurvedic practitioner for personalized guidance.
             </div>
         {% endif %}
     </section>
@@ -160,15 +168,6 @@
                                     <p class="rec-desc">{{ rec.item.description }}</p>
                                 {% endif %}
 
-                                <div class="dosage-row">
-                                    {% if rec.item.typical_dosage %}
-                                        <div><strong>Typical Classical Dosage:</strong> {{ rec.item.typical_dosage }}</div>
-                                    {% endif %}
-                                    {% if rec.item.anupana %}
-                                        <div><strong>Anupana (Vehicle):</strong> {{ rec.item.anupana }}</div>
-                                    {% endif %}
-                                </div>
-
                                 {% if rec.ingredients %}
                                     <div class="ingredients-block">
                                         <strong>Key Classical Ingredients:</strong>
@@ -234,15 +233,6 @@
                                     <p class="rec-desc">{{ rec.item.description }}</p>
                                 {% endif %}
 
-                                <div class="dosage-row">
-                                    {% if rec.item.typical_dosage %}
-                                        <div><strong>Typical Classical Dosage:</strong> {{ rec.item.typical_dosage }}</div>
-                                    {% endif %}
-                                    {% if rec.item.anupana %}
-                                        <div><strong>Anupana (Vehicle):</strong> {{ rec.item.anupana }}</div>
-                                    {% endif %}
-                                </div>
-
                                 {% include "recommender/partials/_recommendation_meta.html" with rec=rec %}
                             </article>
                         {% endfor %}
@@ -262,4 +252,5 @@
         </p>
     {% endif %}
 </article>
+{% endif %}
 {% endif %}

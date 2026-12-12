@@ -23,7 +23,7 @@ class SymptomIntakeForm(forms.Form):
                 "required": True,
             }
         ),
-        help_text="Enter symptoms in plain English or common terms (e.g., acidity, dry cough, joint stiffness).",
+        help_text="Describe symptoms in English, Hindi, or Hinglish. Typos are okay.",
     )
     age = forms.IntegerField(
         label="Age (years)",

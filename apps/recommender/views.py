@@ -3,7 +3,11 @@
 from django.shortcuts import redirect, render
 
 from apps.core.services.gemini_service import extract_symptoms
-from apps.recommender.services.recommendation_service import build_recommendations
+from apps.recommender.services.gemini_recommender import generate_recommendations
+from apps.recommender.services.recommendation_service import (
+    build_recommendations,
+    enrich_ai_recommendations,
+)
 
 from .forms import SymptomIntakeForm
 
@@ -19,6 +23,10 @@ def results(request):
         "submitted": None,
         "extraction": None,
         "bundle": None,
+        "ai_recommendations": None,
+        "ai_unavailable": False,
+        "ai_unavailable_reason": "",
+        "ai_model_name": "",
     }
 
     if form.is_valid():
@@ -37,6 +45,34 @@ def results(request):
             gender=gender_code,
             conditions=condition_codes,
         )
+        gemini_result = generate_recommendations(
+            symptoms_text,
+            age=age,
+            gender=gender_code,
+            conditions=condition_codes,
+        )
+        context["ai_model_name"] = gemini_result.model_name
+        if gemini_result.recommendations is not None:
+            (
+                ai_recommendations,
+                matched_herbs,
+                matched_formulations,
+            ) = enrich_ai_recommendations(
+                gemini_result.recommendations,
+                conditions=condition_codes,
+                age=age,
+                gender=gender_code,
+            )
+            context["ai_recommendations"] = ai_recommendations
+            if bundle.report is not None:
+                bundle.report.ai_recommendations = gemini_result.recommendations
+                bundle.report.used_gemini = True
+                bundle.report.save(update_fields=["ai_recommendations", "used_gemini"])
+                bundle.report.recommended_herbs.add(*matched_herbs)
+                bundle.report.recommended_formulations.add(*matched_formulations)
+        else:
+            context["ai_unavailable"] = True
+            context["ai_unavailable_reason"] = gemini_result.fallback_label
 
         context["submitted"] = {
             "symptoms": symptoms_text,

@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from apps.core.services.gemini_config import DEFAULT_GEMINI_MODEL
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -86,9 +87,32 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Gemini configuration (symptom extraction only; loaded strictly from .env)
+# Gemini configuration (loaded strictly from .env)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "gemini_console": {
+            "class": "logging.StreamHandler",
+            "level": "INFO",
+        },
+    },
+    "loggers": {
+        "apps.core.services.gemini_service": {
+            "handlers": ["gemini_console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "apps.recommender.services.gemini_recommender": {
+            "handlers": ["gemini_console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
 
 # Shared medical disclaimer shown on results page and PDF footer
 MEDICAL_DISCLAIMER = (

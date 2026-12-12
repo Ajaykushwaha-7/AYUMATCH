@@ -13,12 +13,26 @@ from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
 
+from apps.core.services.gemini_config import get_gemini_model
 from apps.materia_medica.models import Symptom
 
 logger = logging.getLogger(__name__)
 
 # Timeout for Gemini requests in milliseconds (google-genai HttpOptions.timeout uses ms).
 DEFAULT_TIMEOUT_MS = 15000
+
+
+def _log_gemini_failure(exc: Exception, *, api_key: str, reason: str) -> None:
+    message = str(exc)
+    if api_key:
+        message = message.replace(api_key, "[REDACTED]")
+    logger.warning(
+        "Gemini request failed: %s: %s (reason: %s)",
+        type(exc).__name__,
+        message,
+        reason,
+    )
+
 
 # Generic words ignored during partial token fallback so phrases like "stomach issues"
 # do not falsely match unrelated symptoms containing "issues".
@@ -198,6 +212,8 @@ def _classify_api_error(exc: genai_errors.APIError) -> str:
         return "rate_limit"
     if code in (408, 504) or "timeout" in message or "deadline" in message:
         return "timeout"
+    if code == 404 or "model not found" in message or "not_found" in message:
+        return "model_not_found"
     if code in (400, 401, 403) and (
         "api key" in message or "api_key" in message or "permission" in message or "unauthenticated" in message
     ):
@@ -237,13 +253,10 @@ def extract_symptoms(
             fallback_reason="missing_api_key",
         )
 
-    model_name = (
-        settings.GEMINI_MODEL
-        if hasattr(settings, "GEMINI_MODEL")
-        else os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    ).strip() or "gemini-2.5-flash"
+    model_name = get_gemini_model()
 
     try:
+        logger.info("Gemini request model=%s", model_name)
         client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(timeout=timeout_ms),
@@ -270,20 +283,21 @@ def extract_symptoms(
             fallback_reason="",
         )
     except (json.JSONDecodeError, ValueError, TypeError) as exc:
-        logger.warning("Invalid JSON from Gemini (%s); using keyword fallback.", exc)
         reason = "invalid_json"
+        _log_gemini_failure(exc, api_key=api_key, reason=reason)
     except TimeoutError as exc:
-        logger.warning("Gemini request timed out (%s); using keyword fallback.", exc)
         reason = "timeout"
+        _log_gemini_failure(exc, api_key=api_key, reason=reason)
     except genai_errors.APIError as exc:
         reason = _classify_api_error(exc)
-        logger.warning("Gemini APIError (%s); using keyword fallback.", reason)
+        _log_gemini_failure(exc, api_key=api_key, reason=reason)
     except Exception as exc:
-        if "timeout" in type(exc).__name__.lower() or "timeout" in str(exc).lower():
+        error_details = f"{type(exc).__name__} {exc}".lower()
+        if "timeout" in error_details or "deadline" in error_details:
             reason = "timeout"
         else:
             reason = "api_error"
-        logger.warning("Unexpected Gemini error (%s: %s); using keyword fallback.", type(exc).__name__, exc)
+        _log_gemini_failure(exc, api_key=api_key, reason=reason)
 
     matched = fallback_keyword_match(cleaned_input, symptoms)
     return SymptomExtractionResult(

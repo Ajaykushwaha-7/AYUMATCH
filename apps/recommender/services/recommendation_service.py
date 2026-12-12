@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from django.db.models import Prefetch
@@ -47,6 +48,116 @@ class RecommendationBundle:
     triggered_alerts: list[SafetyAlert] = field(default_factory=list)
     has_contraindications: bool = False
     report: RecommendationReport | None = None
+
+
+def _normalize_item_name(value: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]+", " ", value.casefold()).split())
+
+
+def enrich_ai_recommendations(
+    recommendations: dict,
+    *,
+    conditions: list[str],
+    age: int | None,
+    gender: str,
+) -> tuple[dict, list[Herb], list[Formulation]]:
+    """Attach verified local properties and applicable safety alerts to AI matches."""
+    condition_set = set(conditions)
+    herbs = list(
+        Herb.objects.filter(is_active=True)
+        .select_related("properties")
+        .prefetch_related("references", "safety_alerts")
+    )
+    formulations = list(
+        Formulation.objects.filter(is_active=True)
+        .select_related("properties")
+        .prefetch_related("references", "safety_alerts")
+    )
+
+    def find_match(names: list[str], items: list[Herb] | list[Formulation], *, is_herb: bool):
+        wanted = {_normalize_item_name(name) for name in names if name.strip()}
+        for item in items:
+            item_names = [item.name_english, item.name_sanskrit]
+            if is_herb:
+                item_names.append(item.botanical_name)
+            if isinstance(item.synonyms, list):
+                item_names.extend(alias for alias in item.synonyms if isinstance(alias, str))
+            if wanted.intersection(
+                _normalize_item_name(name) for name in item_names if name.strip()
+            ):
+                return item
+        return None
+
+    def build_cards(
+        recommendations_key: str,
+        items: list[Herb] | list[Formulation],
+        *,
+        is_herb: bool,
+    ) -> tuple[list[dict], list]:
+        cards = []
+        matched_items = []
+        for recommendation in recommendations[recommendations_key]:
+            matched = find_match(
+                [recommendation["name_sanskrit"], recommendation["name_english"]],
+                items,
+                is_herb=is_herb,
+            )
+            card = dict(recommendation)
+            card["database_match"] = None
+            if matched is not None:
+                matched_items.append(matched)
+                properties = matched.properties
+                database_properties = None
+                if properties is not None:
+                    database_properties = {
+                        "rasa": properties.rasa,
+                        "guna": properties.guna,
+                        "virya": properties.get_virya_display(),
+                        "vipaka": properties.get_vipaka_display(),
+                    }
+                applicable_alerts = [
+                    alert
+                    for alert in matched.safety_alerts.all()
+                    if alert_applies_to_patient(
+                        alert,
+                        conditions=condition_set,
+                        age=age,
+                        gender=gender,
+                    )
+                ]
+                card["database_match"] = {
+                    "name_sanskrit": matched.name_sanskrit,
+                    "name_english": matched.name_english,
+                    "properties": database_properties,
+                    "references": [
+                        {
+                            "text_name": reference.text_name,
+                            "section": reference.section,
+                            "chapter": reference.chapter,
+                            "verse": reference.verse,
+                            "verified": reference.verified,
+                        }
+                        for reference in matched.references.all()
+                    ],
+                    "cautions": [
+                        {
+                            "title": alert.title,
+                            "condition": alert.get_condition_display(),
+                            "severity": alert.get_severity_display(),
+                            "message": alert.message,
+                        }
+                        for alert in applicable_alerts
+                    ],
+                }
+            cards.append(card)
+        return cards, matched_items
+
+    enriched = dict(recommendations)
+    enriched["herbs"], matched_herbs = build_cards("herbs", herbs, is_herb=True)
+    enriched["formulations"], matched_formulations = build_cards(
+        "formulations", formulations, is_herb=False
+    )
+    return enriched, matched_herbs, matched_formulations
 
 
 def alert_applies_to_patient(

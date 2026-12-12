@@ -54,7 +54,10 @@ class GeminiServiceTests(TestCase):
             category="Neurological",
         )
 
-    @override_settings(GEMINI_API_KEY="fake-test-key", GEMINI_MODEL="gemini-2.5-flash")
+    @override_settings(
+        GEMINI_API_KEY="fake-test-key",
+        GEMINI_MODEL="models/gemini-3.5-flash-lite",
+    )
     @patch("apps.core.services.gemini_service.genai.Client")
     def test_extract_symptoms_success_and_prompt_grounding(self, mock_client_cls):
         mock_client = MagicMock()
@@ -72,6 +75,7 @@ class GeminiServiceTests(TestCase):
 
         # Verify prompt contains canonical DB symptoms + synonyms and forbids herbs/dosages.
         call_kwargs = mock_client.models.generate_content.call_args.kwargs
+        self.assertEqual(call_kwargs["model"], "gemini-3.5-flash-lite")
         self.assertIn("Hyperacidity", call_kwargs["contents"])
         self.assertIn("khatti dakar", call_kwargs["contents"])
         self.assertIn("neend na aana", call_kwargs["contents"])

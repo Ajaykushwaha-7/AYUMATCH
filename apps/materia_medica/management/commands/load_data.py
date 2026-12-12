@@ -223,6 +223,9 @@ class Command(BaseCommand):
                     "is_active": item.get("is_active", True),
                 },
             )
+            if "synonyms" in item:
+                herb.synonyms = item["synonyms"]
+                herb.save(update_fields=["synonyms"])
             if created:
                 herb_stats["created"] += 1
             else:
@@ -274,6 +277,9 @@ class Command(BaseCommand):
                     "is_active": item.get("is_active", True),
                 },
             )
+            if "synonyms" in item:
+                formulation.synonyms = item["synonyms"]
+                formulation.save(update_fields=["synonyms"])
             if created:
                 form_stats["created"] += 1
             else:

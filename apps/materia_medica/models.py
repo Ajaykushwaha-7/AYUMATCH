@@ -195,6 +195,11 @@ class Herb(models.Model):
 
     name_english = models.CharField(max_length=150)
     name_sanskrit = models.CharField(max_length=150)
+    synonyms = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Alternative names used when matching recommendation results.",
+    )
     botanical_name = models.CharField(max_length=150, blank=True)
     slug = models.SlugField(max_length=170, unique=True, blank=True)
     part_used = models.CharField(max_length=100, blank=True)
@@ -254,6 +259,11 @@ class Formulation(models.Model):
 
     name_english = models.CharField(max_length=150)
     name_sanskrit = models.CharField(max_length=150)
+    synonyms = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Alternative names used when matching recommendation results.",
+    )
     slug = models.SlugField(max_length=170, unique=True, blank=True)
     formulation_type = models.CharField(
         max_length=50,

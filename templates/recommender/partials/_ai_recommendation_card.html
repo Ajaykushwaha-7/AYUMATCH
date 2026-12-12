@@ -1,0 +1,74 @@
+<article class="rec-card ai-rec-card">
+    <div class="rec-card-header">
+        <div>
+            <h4 class="ai-rec-title">
+                {% if rec.database_match %}{{ rec.database_match.name_sanskrit }}{% else %}{{ rec.name_sanskrit|default:"Name not provided" }}{% endif %}
+            </h4>
+            <p class="ai-rec-english">
+                {% if rec.database_match %}{{ rec.database_match.name_english }}{% else %}{{ rec.name_english }}{% endif %}
+            </p>
+            <div class="rec-badges-row">
+                <span class="type-chip">{{ item_type }}</span>
+                {% if rec.database_match %}
+                    <span class="verified-db-badge">Verified in database</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if rec.database_match %}
+        {% if rec.database_match.properties %}
+            <div class="ai-property-chips" aria-label="Verified Ayurvedic properties">
+                <span><strong>Rasa:</strong> {{ rec.database_match.properties.rasa }}</span>
+                <span><strong>Guna:</strong> {{ rec.database_match.properties.guna }}</span>
+                <span><strong>Virya:</strong> {{ rec.database_match.properties.virya }}</span>
+                <span><strong>Vipaka:</strong> {{ rec.database_match.properties.vipaka }}</span>
+            </div>
+        {% else %}
+            <p class="ai-empty-note">No Ayurvedic properties are available for this item in the database.</p>
+        {% endif %}
+    {% else %}
+        <div class="ai-property-chips" aria-label="Ayurvedic properties">
+            {% if rec.rasa %}<span><strong>Rasa:</strong> {{ rec.rasa }}</span>{% endif %}
+            {% if rec.guna %}<span><strong>Guna:</strong> {{ rec.guna }}</span>{% endif %}
+            {% if rec.virya %}<span><strong>Virya:</strong> {{ rec.virya }}</span>{% endif %}
+            {% if rec.vipaka %}<span><strong>Vipaka:</strong> {{ rec.vipaka }}</span>{% endif %}
+        </div>
+    {% endif %}
+
+    {% if rec.why %}
+        <div class="ai-why-block">
+            <strong>Why this may help</strong>
+            <p>{{ rec.why }}</p>
+        </div>
+    {% endif %}
+
+    <div class="ref-block">
+        <span class="ref-heading">Reference</span>
+        <p class="ai-reference">{{ rec.reference|default:"reference not sure" }}</p>
+        {% if rec.database_match.references %}
+            <ul class="ref-list">
+                {% for ref in rec.database_match.references %}
+                    <li>
+                        <span>{{ ref.text_name }}{% if ref.section %} &mdash; {{ ref.section }}{% endif %}{% if ref.chapter %}, Ch. {{ ref.chapter }}{% endif %}{% if ref.verse %}, v. {{ ref.verse }}{% endif %}</span>
+                        {% if ref.verified %}
+                            <span class="ref-status ref-verified">Verified</span>
+                        {% else %}
+                            <span class="ref-status ref-unverified">Unverified</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    {% if rec.cautions or rec.database_match.cautions %}
+        <aside class="ai-caution-box" aria-label="Safety cautions">
+            <strong>Safety cautions</strong>
+            {% if rec.cautions %}<p>{{ rec.cautions }}</p>{% endif %}
+            {% for alert in rec.database_match.cautions %}
+                <p><strong>{{ alert.condition }} — {{ alert.severity }}:</strong> {{ alert.message }}</p>
+            {% endfor %}
+        </aside>
+    {% endif %}
+</article>

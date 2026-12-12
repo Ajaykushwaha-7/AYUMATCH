@@ -1,0 +1,85 @@
+<article class="results-card" aria-labelledby="ai-results-heading">
+    <div class="results-header">
+        <h2 id="ai-results-heading" class="card-heading">Ayurvedic Assessment &amp; Suggestions</h2>
+        <span class="ai-disclaimer-badge">
+            AI-generated from classical-text knowledge. Not verified. Consult a qualified Ayurvedic practitioner.
+        </span>
+    </div>
+
+    <div class="summary-grid">
+        <div class="summary-item ai-summary-wide">
+            <span class="summary-item-label">Reported Symptoms</span>
+            <span class="summary-item-value">{{ submitted.symptoms }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-item-label">Age</span>
+            <span class="summary-item-value">{% if submitted.age %}{{ submitted.age }} years{% else %}Not specified{% endif %}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-item-label">Gender</span>
+            <span class="summary-item-value">{{ submitted.gender }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-item-label">Existing Conditions</span>
+            {% if submitted.conditions %}
+                <div class="tag-list">
+                    {% for condition in submitted.conditions %}
+                        <span class="tag-chip">{{ condition }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <span class="summary-item-value">None selected</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if ai_recommendations.summary %}
+        <p class="ai-summary">{{ ai_recommendations.summary }}</p>
+    {% endif %}
+
+    <section class="matched-section" aria-label="Suggested formulations">
+        <h3 class="matched-subheading">Classical Formulations ({{ ai_recommendations.formulations|length }})</h3>
+        {% if ai_recommendations.formulations %}
+            <div class="rec-stack">
+                {% for rec in ai_recommendations.formulations %}
+                    {% include "recommender/partials/_ai_recommendation_card.html" with rec=rec item_type="Formulation" %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="ai-empty-note">No formulation suggestions were returned.</p>
+        {% endif %}
+    </section>
+
+    <section class="matched-section" aria-label="Suggested herbs">
+        <h3 class="matched-subheading">Single Herbs ({{ ai_recommendations.herbs|length }})</h3>
+        {% if ai_recommendations.herbs %}
+            <div class="rec-stack">
+                {% for rec in ai_recommendations.herbs %}
+                    {% include "recommender/partials/_ai_recommendation_card.html" with rec=rec item_type="Herb" %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="ai-empty-note">No herb suggestions were returned.</p>
+        {% endif %}
+    </section>
+
+    {% if ai_recommendations.general_advice %}
+        <section class="ai-advice-box">
+            <h3 class="matched-subheading">General Advice</h3>
+            <p>{{ ai_recommendations.general_advice }}</p>
+        </section>
+    {% endif %}
+
+    {% if ai_recommendations.see_doctor_if %}
+        <section class="ai-doctor-box" aria-label="When to seek medical care">
+            <h3 class="matched-subheading">See a doctor immediately if</h3>
+            <p>{{ ai_recommendations.see_doctor_if }}</p>
+        </section>
+    {% endif %}
+
+    {% if bundle.report %}
+        <p class="placeholder-note">
+            Saved assessment snapshot ID: <code>{{ bundle.report.id }}</code>
+        </p>
+    {% endif %}
+</article>

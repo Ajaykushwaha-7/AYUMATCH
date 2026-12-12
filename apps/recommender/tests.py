@@ -1,9 +1,10 @@
 """Tests for symptom intake, database recommendations, safety filtering, and HTMX partials."""
 
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from google.genai import errors as genai_errors
 
 from apps.core.services.gemini_service import SymptomExtractionResult
 from apps.materia_medica.models import (
@@ -17,6 +18,10 @@ from apps.materia_medica.models import (
     SymptomSynonym,
 )
 from apps.recommender.models import RecommendationReport
+from apps.recommender.services.gemini_recommender import (
+    GeminiRecommendationResult,
+    generate_recommendations,
+)
 from apps.recommender.services.recommendation_service import (
     alert_applies_to_patient,
     build_recommendations,
@@ -59,6 +64,7 @@ class SymptomIntakeViewTests(TestCase):
             name_english="Indian Gooseberry",
             name_sanskrit="Amalaki",
             botanical_name="Emblica officinalis",
+            synonyms=["Amla"],
             part_used="Fruit pericarp",
             typical_dosage="3-6 g churna",
             anupana="Lukewarm water",
@@ -127,6 +133,18 @@ class SymptomIntakeViewTests(TestCase):
         )
         cls.htn_alert.herbs.add(cls.yashtimadhu)
 
+    def setUp(self):
+        patcher = patch(
+            "apps.recommender.views.generate_recommendations",
+            return_value=GeminiRecommendationResult(
+                recommendations=None,
+                fallback_reason="missing_api_key",
+                model_name="gemini-3.5-flash-lite",
+            ),
+        )
+        self.mock_generate_recommendations = patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_home_page_renders_form_htmx_and_disclaimer(self):
         response = self.client.get(reverse("core:home"))
         self.assertEqual(response.status_code, 200)
@@ -142,6 +160,7 @@ class SymptomIntakeViewTests(TestCase):
             self.assertIn(f'value="{condition}"', content)
         self.assertIn("Medical Disclaimer:", content)
         self.assertIn("not provide medical diagnosis or replace consultation", content)
+        self.assertIn("Gemini is preparing suggestions", content)
 
     @patch("apps.recommender.views.extract_symptoms")
     def test_results_endpoint_htmx_post_returns_recommendations_properties_and_alerts(self, mock_extract):
@@ -172,13 +191,88 @@ class SymptomIntakeViewTests(TestCase):
         self.assertIn("Sugar base caution in Diabetes", content)
         self.assertIn("Licorice contraindication in Hypertension", content)
         self.assertIn("Unverified (Pending Text Check)", content)
-        self.assertIn("3-6 g churna", content)
+        self.assertNotIn("Typical Classical Dosage", content)
+        self.assertNotIn("3-6 g churna", content)
+        self.assertNotIn("Anupana (Vehicle)", content)
+        self.assertNotIn("Lukewarm water", content)
+        self.assertIn("AI unavailable, showing database results", content)
+        self.assertIn("missing API key", content)
+        self.assertIn("model: gemini-3.5-flash-lite", content)
 
         # Verify RecommendationReport snapshot was persisted.
         report = RecommendationReport.objects.first()
         self.assertIsNotNone(report)
         self.assertTrue(report.used_gemini)
         self.assertIn(self.avipattikar, report.recommended_formulations.all())
+        self.assertIn(self.amalaki, report.recommended_herbs.all())
+
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_ai_recommendations_render_verified_database_properties_and_are_saved(self, mock_extract):
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[self.hyperacidity],
+            matched_names=["Hyperacidity"],
+            used_gemini=False,
+        )
+        self.mock_generate_recommendations.return_value = GeminiRecommendationResult(
+            recommendations={
+                "summary": "A classical-text-informed overview.",
+                "herbs": [
+                    {
+                        "name_sanskrit": "aMLA",
+                        "name_english": "Unknown common name",
+                        "rasa": "AI rasa",
+                        "guna": "AI guna",
+                        "virya": "AI virya",
+                        "vipaka": "AI vipaka",
+                        "why": "A sample explanation.",
+                        "reference": "reference not sure",
+                        "cautions": "Check for individual allergies.",
+                    }
+                ],
+                "formulations": [
+                    {
+                        "name_sanskrit": "AVIPATTIKAR CHURNA",
+                        "name_english": "Avipattikar Powder",
+                        "rasa": "AI formulation rasa",
+                        "guna": "AI formulation guna",
+                        "virya": "AI formulation virya",
+                        "vipaka": "AI formulation vipaka",
+                        "why": "A formulation explanation.",
+                        "reference": "reference not sure",
+                        "cautions": "Review with a practitioner.",
+                    }
+                ],
+                "general_advice": "Seek personalized guidance.",
+                "see_doctor_if": "Symptoms become severe.",
+            },
+            fallback_reason="",
+        )
+
+        response = self.client.post(
+            reverse("recommender:results"),
+            data={"symptoms": "acidity", "conditions": ["diabetes"]},
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+        self.assertNotIn("<html", content)
+        self.assertIn("AI-generated from classical-text knowledge", content)
+        self.assertIn("Verified in database", content)
+        self.assertIn("Amalaki", content)
+        self.assertIn("Indian Gooseberry", content)
+        self.assertIn("Madhura", content)
+        self.assertNotIn("AI rasa", content)
+        self.assertIn("A sample explanation.", content)
+        self.assertIn("Check for individual allergies.", content)
+        self.assertIn("Contains Sharkara; monitor blood glucose.", content)
+        self.assertIn("A formulation explanation.", content)
+        self.assertIn("See a doctor immediately", content)
+
+        report = RecommendationReport.objects.first()
+        self.assertIsNotNone(report)
+        self.assertTrue(report.used_gemini)
+        self.assertEqual(report.ai_recommendations["herbs"][0]["name_sanskrit"], "aMLA")
         self.assertIn(self.amalaki, report.recommended_herbs.all())
 
     @patch("apps.recommender.views.extract_symptoms")
@@ -290,3 +384,120 @@ class SymptomIntakeViewTests(TestCase):
     def test_results_endpoint_get_redirects_home(self):
         response = self.client.get(reverse("recommender:results"))
         self.assertRedirects(response, reverse("core:home"))
+
+
+class GeminiRecommendationServiceTests(TestCase):
+    @override_settings(
+        GEMINI_API_KEY="test-key",
+        GEMINI_MODEL="models/models/gemini-3.5-flash-lite",
+    )
+    @patch("apps.recommender.services.gemini_recommender.genai.Client")
+    def test_generate_recommendations_parses_fenced_json_and_sends_patient_context(self, mock_client):
+        mock_client.return_value.models.generate_content.return_value = Mock(
+            text='```json\n{"summary":"Summary","herbs":[{"name_sanskrit":"Tulsi"}]}\n```'
+        )
+
+        with self.assertLogs(
+            "apps.recommender.services.gemini_recommender",
+            level="INFO",
+        ) as logs:
+            result = generate_recommendations(
+                "khansi aur gala kharab",
+                age=30,
+                gender="female",
+                conditions=["pregnancy"],
+            )
+
+        self.assertTrue(result.used_gemini)
+        self.assertEqual(result.recommendations["summary"], "Summary")
+        self.assertEqual(result.recommendations["herbs"][0]["name_sanskrit"], "Tulsi")
+        self.assertEqual(result.recommendations["herbs"][0]["reference"], "reference not sure")
+        self.assertEqual(result.recommendations["formulations"], [])
+        mock_client.assert_called_once()
+        call = mock_client.return_value.models.generate_content.call_args
+        self.assertIn("khansi aur gala kharab", call.kwargs["contents"])
+        self.assertIn("pregnancy", call.kwargs["contents"])
+        self.assertEqual(call.kwargs["model"], "gemini-3.5-flash-lite")
+        self.assertEqual(result.model_name, "gemini-3.5-flash-lite")
+        self.assertIn("Gemini request model=gemini-3.5-flash-lite", "\n".join(logs.output))
+        self.assertNotIn("test-key", "\n".join(logs.output))
+        system_instruction = call.kwargs["config"].system_instruction.lower()
+        self.assertIn("charaka samhita", system_instruction)
+        self.assertIn("do not give dosages", system_instruction)
+        self.assertIn("pregnancy", system_instruction)
+        self.assertIn("blood in stool", system_instruction)
+
+    @override_settings(GEMINI_API_KEY="")
+    @patch("apps.recommender.services.gemini_recommender.genai.Client")
+    def test_missing_api_key_returns_fallback_result_without_calling_gemini(self, mock_client):
+        result = generate_recommendations("cough", age=None, gender="", conditions=[])
+
+        self.assertIsNone(result.recommendations)
+        self.assertEqual(result.fallback_reason, "missing_api_key")
+        self.assertEqual(result.fallback_label, "missing API key")
+        self.assertEqual(result.model_name, "gemini-3.5-flash-lite")
+        mock_client.assert_not_called()
+
+    @override_settings(GEMINI_API_KEY="test-key", GEMINI_MODEL="")
+    @patch.dict("os.environ", {"GEMINI_MODEL": ""})
+    @patch("apps.recommender.services.gemini_recommender.genai.Client")
+    def test_default_model_is_used_when_model_setting_is_empty(self, mock_client):
+        mock_client.return_value.models.generate_content.return_value = Mock(
+            text='{"summary":"Summary"}'
+        )
+
+        result = generate_recommendations("cough", age=None, gender="", conditions=[])
+
+        self.assertTrue(result.used_gemini)
+        self.assertEqual(
+            mock_client.return_value.models.generate_content.call_args.kwargs["model"],
+            "gemini-3.5-flash-lite",
+        )
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    @patch("apps.recommender.services.gemini_recommender.genai.Client")
+    def test_invalid_json_and_timeout_return_fallback_results(self, mock_client):
+        mock_client.return_value.models.generate_content.return_value = Mock(text="not json")
+        invalid_result = generate_recommendations(
+            "cough", age=None, gender="", conditions=[]
+        )
+        self.assertIsNone(invalid_result.recommendations)
+        self.assertEqual(invalid_result.fallback_reason, "invalid_json")
+
+        mock_client.return_value.models.generate_content.side_effect = TimeoutError
+        timeout_result = generate_recommendations(
+            "cough", age=None, gender="", conditions=[]
+        )
+        self.assertIsNone(timeout_result.recommendations)
+        self.assertEqual(timeout_result.fallback_reason, "timeout")
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    @patch("apps.recommender.services.gemini_recommender.genai.Client")
+    def test_rate_limit_returns_database_fallback_reason(self, mock_client):
+        mock_client.return_value.models.generate_content.side_effect = genai_errors.APIError(
+            429,
+            {"error": {"message": "quota exceeded"}},
+        )
+
+        result = generate_recommendations("cough", age=None, gender="", conditions=[])
+
+        self.assertIsNone(result.recommendations)
+        self.assertEqual(result.fallback_reason, "quota_exceeded")
+        self.assertEqual(result.fallback_label, "quota exceeded")
+
+    @override_settings(GEMINI_API_KEY="fake-test-key")
+    @patch("apps.recommender.services.gemini_recommender.genai.Client")
+    def test_api_error_log_includes_type_and_message_but_redacts_api_key(self, mock_client):
+        mock_client.return_value.models.generate_content.side_effect = genai_errors.APIError(
+            400,
+            {"error": {"message": "API key not valid: fake-test-key"}},
+        )
+
+        with self.assertLogs("apps.recommender.services.gemini_recommender", level="WARNING") as logs:
+            result = generate_recommendations("cough", age=None, gender="", conditions=[])
+
+        self.assertEqual(result.fallback_reason, "invalid_api_key")
+        output = "\n".join(logs.output)
+        self.assertIn("APIError", output)
+        self.assertIn("API key not valid: [REDACTED]", output)
+        self.assertNotIn("fake-test-key", output)
