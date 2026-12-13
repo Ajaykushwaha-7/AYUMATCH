@@ -21,6 +21,12 @@
         AI unavailable, showing database results{% if ai_unavailable_reason %} ({{ ai_unavailable_reason }}){% endif %}{% if ai_model_name %} — model: {{ ai_model_name }}{% endif %}
     </p>
 {% endif %}
+{% if extraction.model_name %}
+    <p class="ai-fallback-note" role="status">Symptom matching completed with Gemini model: {{ extraction.model_name }}</p>
+{% endif %}
+{% if extraction.fallback_reason %}
+    <p class="ai-fallback-note" role="status">Symptom matching used keywords: {{ extraction.fallback_label }}</p>
+{% endif %}
 <article class="results-card" aria-labelledby="matched-symptoms-heading">
     <div class="results-header">
         <h2 id="matched-symptoms-heading" class="card-heading">Ayurvedic Assessment &amp; Recommendations</h2>

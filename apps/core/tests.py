@@ -11,6 +11,7 @@ from apps.core.services.gemini_service import (
     extract_symptoms,
     fallback_keyword_match,
 )
+from apps.core.services.gemini_config import get_gemini_models
 from apps.materia_medica.models import Symptom, SymptomSynonym
 
 
@@ -58,7 +59,7 @@ class GeminiServiceTests(TestCase):
         GEMINI_API_KEY="fake-test-key",
         GEMINI_MODEL="models/gemini-3.5-flash-lite",
     )
-    @patch("apps.core.services.gemini_service.genai.Client")
+    @patch("apps.core.services.gemini_client.genai.Client")
     def test_extract_symptoms_success_and_prompt_grounding(self, mock_client_cls):
         mock_client = MagicMock()
         mock_client.models.generate_content.return_value = SimpleNamespace(
@@ -82,7 +83,7 @@ class GeminiServiceTests(TestCase):
         self.assertIn("NEVER suggest", call_kwargs["config"].system_instruction)
 
     @override_settings(GEMINI_API_KEY="fake-test-key")
-    @patch("apps.core.services.gemini_service.genai.Client")
+    @patch("apps.core.services.gemini_client.genai.Client")
     def test_extract_symptoms_filters_out_non_db_items(self, mock_client_cls):
         mock_client = MagicMock()
         mock_client.models.generate_content.return_value = SimpleNamespace(
@@ -96,7 +97,7 @@ class GeminiServiceTests(TestCase):
         self.assertEqual(result.matched_names, ["Hyperacidity"])
 
     @override_settings(GEMINI_API_KEY="fake-test-key")
-    @patch("apps.core.services.gemini_service.genai.Client")
+    @patch("apps.core.services.gemini_client.genai.Client")
     def test_extract_symptoms_returns_empty_list_when_nothing_matches(self, mock_client_cls):
         mock_client = MagicMock()
         mock_client.models.generate_content.return_value = SimpleNamespace(text="[]")
@@ -109,7 +110,7 @@ class GeminiServiceTests(TestCase):
         self.assertEqual(result.to_json(), "[]")
 
     @override_settings(GEMINI_API_KEY="")
-    @patch("apps.core.services.gemini_service.genai.Client")
+    @patch("apps.core.services.gemini_client.genai.Client")
     def test_missing_api_key_falls_back_to_keyword_matching(self, mock_client_cls):
         result = extract_symptoms("having khatti dakar and khansi since yesterday")
 
@@ -119,7 +120,7 @@ class GeminiServiceTests(TestCase):
         self.assertEqual(result.matched_names, ["Cough", "Hyperacidity"])
 
     @override_settings(GEMINI_API_KEY="fake-test-key")
-    @patch("apps.core.services.gemini_service.genai.Client")
+    @patch("apps.core.services.gemini_client.genai.Client")
     def test_timeout_falls_back_gracefully(self, mock_client_cls):
         mock_client = MagicMock()
         mock_client.models.generate_content.side_effect = TimeoutError("Request timed out")
@@ -132,7 +133,7 @@ class GeminiServiceTests(TestCase):
         self.assertEqual(result.matched_names, ["Insomnia"])
 
     @override_settings(GEMINI_API_KEY="fake-test-key")
-    @patch("apps.core.services.gemini_service.genai.Client")
+    @patch("apps.core.services.gemini_client.genai.Client")
     def test_invalid_json_falls_back_gracefully(self, mock_client_cls):
         mock_client = MagicMock()
         mock_client.models.generate_content.return_value = SimpleNamespace(
@@ -147,8 +148,9 @@ class GeminiServiceTests(TestCase):
         self.assertEqual(result.matched_names, ["Hyperacidity"])
 
     @override_settings(GEMINI_API_KEY="fake-test-key")
-    @patch("apps.core.services.gemini_service.genai.Client")
-    def test_rate_limit_api_error_falls_back_gracefully(self, mock_client_cls):
+    @patch("apps.core.services.gemini_client.genai.Client")
+    @patch("apps.core.services.gemini_client.time.sleep")
+    def test_rate_limit_api_error_falls_back_gracefully(self, mock_sleep, mock_client_cls):
         mock_client = MagicMock()
         mock_client.models.generate_content.side_effect = genai_errors.APIError(
             429, {"error": {"message": "Quota exceeded", "status": "RESOURCE_EXHAUSTED"}}
@@ -160,13 +162,15 @@ class GeminiServiceTests(TestCase):
         self.assertFalse(result.used_gemini)
         self.assertEqual(result.fallback_reason, "rate_limit")
         self.assertEqual(result.matched_names, ["Cough"])
+        self.assertEqual(mock_client.models.generate_content.call_count, 6)
+        self.assertEqual(mock_sleep.call_count, 3)
 
     @override_settings(GEMINI_API_KEY="bad-key")
-    @patch("apps.core.services.gemini_service.genai.Client")
+    @patch("apps.core.services.gemini_client.genai.Client")
     def test_invalid_api_key_error_falls_back_gracefully(self, mock_client_cls):
         mock_client = MagicMock()
         mock_client.models.generate_content.side_effect = genai_errors.APIError(
-            400, {"error": {"message": "API key not valid", "status": "INVALID_ARGUMENT"}}
+            401, {"error": {"message": "API key not valid", "status": "UNAUTHENTICATED"}}
         )
         mock_client_cls.return_value = mock_client
 
@@ -175,6 +179,46 @@ class GeminiServiceTests(TestCase):
         self.assertFalse(result.used_gemini)
         self.assertEqual(result.fallback_reason, "invalid_api_key")
         self.assertEqual(result.matched_names, ["Cough"])
+
+    @override_settings(
+        GEMINI_MODEL="models/preferred",
+        GEMINI_MODELS="preferred,models/backup,preferred",
+    )
+    def test_model_chain_keeps_preferred_first_and_removes_duplicates(self):
+        self.assertEqual(get_gemini_models(), ["preferred", "backup"])
+
+    @override_settings(
+        GEMINI_API_KEY="test-key",
+        GEMINI_MODEL="first-model",
+        GEMINI_MODELS="first-model,second-model",
+    )
+    @patch("apps.core.services.gemini_client.time.sleep")
+    @patch("apps.core.services.gemini_client.genai.Client")
+    def test_503_retries_same_model_then_falls_back_to_next_model(
+        self,
+        mock_client_cls,
+        mock_sleep,
+    ):
+        mock_client = MagicMock()
+        mock_client.models.generate_content.side_effect = [
+            genai_errors.APIError(503, {"error": {"message": "high demand"}}),
+            genai_errors.APIError(503, {"error": {"message": "high demand"}}),
+            SimpleNamespace(text='["Cough"]'),
+        ]
+        mock_client_cls.return_value = mock_client
+
+        result = extract_symptoms("khansi")
+
+        self.assertTrue(result.used_gemini)
+        self.assertEqual(result.model_name, "second-model")
+        self.assertEqual(
+            [
+                call.kwargs["model"]
+                for call in mock_client.models.generate_content.call_args_list
+            ],
+            ["first-model", "first-model", "second-model"],
+        )
+        mock_sleep.assert_called_once_with(1)
 
     def test_fallback_keyword_match_avoids_stopword_false_positives(self):
         matches = fallback_keyword_match("having stomach issues and acidity")

@@ -9,17 +9,20 @@ import re
 from dataclasses import dataclass, field
 
 from django.conf import settings
-from google import genai
-from google.genai import errors as genai_errors
 from google.genai import types
 
-from apps.core.services.gemini_config import get_gemini_model
+from apps.core.services.gemini_client import (
+    DEFAULT_REQUEST_TIMEOUT_MS,
+    DEFAULT_TOTAL_TIMEOUT_MS,
+    call_gemini_with_fallback,
+    gemini_failure_label,
+)
 from apps.materia_medica.models import Symptom
 
 logger = logging.getLogger(__name__)
 
-# Timeout for Gemini requests in milliseconds (google-genai HttpOptions.timeout uses ms).
-DEFAULT_TIMEOUT_MS = 15000
+# Timeout for an individual Gemini request in milliseconds.
+DEFAULT_TIMEOUT_MS = DEFAULT_REQUEST_TIMEOUT_MS
 
 
 def _log_gemini_failure(exc: Exception, *, api_key: str, reason: str) -> None:
@@ -79,6 +82,12 @@ class SymptomExtractionResult:
     matched_names: list[str] = field(default_factory=list)
     used_gemini: bool = False
     fallback_reason: str = ""
+    model_name: str = ""
+
+    @property
+    def fallback_label(self) -> str:
+        """Return a readable explanation when keyword matching was used."""
+        return gemini_failure_label(self.fallback_reason)
 
     def to_json(self) -> str:
         """Serialize matched canonical symptom names as a strict JSON list."""
@@ -203,28 +212,11 @@ def fallback_keyword_match(raw_text: str, symptoms: list[Symptom] | None = None)
     return matched
 
 
-def _classify_api_error(exc: genai_errors.APIError) -> str:
-    """Classify google-genai APIError into a concise fallback reason."""
-    code = getattr(exc, "code", None)
-    message = str(exc).lower()
-
-    if code == 429 or "resource_exhausted" in message or "rate" in message or "quota" in message:
-        return "rate_limit"
-    if code in (408, 504) or "timeout" in message or "deadline" in message:
-        return "timeout"
-    if code == 404 or "model not found" in message or "not_found" in message:
-        return "model_not_found"
-    if code in (400, 401, 403) and (
-        "api key" in message or "api_key" in message or "permission" in message or "unauthenticated" in message
-    ):
-        return "invalid_api_key"
-    return "api_error"
-
-
 def extract_symptoms(
     raw_text: str,
     *,
     timeout_ms: int = DEFAULT_TIMEOUT_MS,
+    total_timeout_ms: int = DEFAULT_TOTAL_TIMEOUT_MS,
 ) -> SymptomExtractionResult:
     """
     Extract canonical database Symptoms from user free-text using Gemini,
@@ -253,43 +245,46 @@ def extract_symptoms(
             fallback_reason="missing_api_key",
         )
 
-    model_name = get_gemini_model()
-
     try:
-        logger.info("Gemini request model=%s", model_name)
-        client = genai.Client(
+        gemini_result = call_gemini_with_fallback(
             api_key=api_key,
-            http_options=types.HttpOptions(timeout=timeout_ms),
-        )
-        config = types.GenerateContentConfig(
-            system_instruction=_SYSTEM_INSTRUCTION,
-            temperature=0.0,
-            response_mime_type="application/json",
-            response_schema=types.Schema(
-                type=types.Type.ARRAY,
-                items=types.Schema(type=types.Type.STRING),
+            contents=_build_prompt(cleaned_input, symptoms),
+            timeout_ms=timeout_ms,
+            total_timeout_ms=total_timeout_ms,
+            response_validator=lambda response: _validate_and_resolve_names(
+                response.text or "",
+                symptoms,
+            ),
+            config=types.GenerateContentConfig(
+                system_instruction=_SYSTEM_INSTRUCTION,
+                temperature=0.0,
+                response_mime_type="application/json",
+                response_schema=types.Schema(
+                    type=types.Type.ARRAY,
+                    items=types.Schema(type=types.Type.STRING),
+                ),
             ),
         )
-        response = client.models.generate_content(
-            model=model_name,
-            contents=_build_prompt(cleaned_input, symptoms),
-            config=config,
-        )
-        matched = _validate_and_resolve_names(response.text or "", symptoms)
+        if gemini_result.response is None:
+            reason = gemini_result.fallback_reason
+            matched = fallback_keyword_match(cleaned_input, symptoms)
+            return SymptomExtractionResult(
+                matched_symptoms=matched,
+                matched_names=[s.name for s in matched],
+                used_gemini=False,
+                fallback_reason=reason,
+            )
+
+        matched = gemini_result.response
         return SymptomExtractionResult(
             matched_symptoms=matched,
             matched_names=[s.name for s in matched],
             used_gemini=True,
             fallback_reason="",
+            model_name=gemini_result.model_name,
         )
     except (json.JSONDecodeError, ValueError, TypeError) as exc:
         reason = "invalid_json"
-        _log_gemini_failure(exc, api_key=api_key, reason=reason)
-    except TimeoutError as exc:
-        reason = "timeout"
-        _log_gemini_failure(exc, api_key=api_key, reason=reason)
-    except genai_errors.APIError as exc:
-        reason = _classify_api_error(exc)
         _log_gemini_failure(exc, api_key=api_key, reason=reason)
     except Exception as exc:
         error_details = f"{type(exc).__name__} {exc}".lower()

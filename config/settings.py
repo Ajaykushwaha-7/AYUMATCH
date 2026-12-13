@@ -3,7 +3,10 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from apps.core.services.gemini_config import DEFAULT_GEMINI_MODEL
+from apps.core.services.gemini_config import (
+    DEFAULT_GEMINI_MODEL,
+    DEFAULT_GEMINI_MODELS,
+)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -90,6 +93,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Gemini configuration (loaded strictly from .env)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
+GEMINI_MODELS = os.getenv("GEMINI_MODELS", ",".join(DEFAULT_GEMINI_MODELS))
 
 LOGGING = {
     "version": 1,
@@ -101,6 +105,11 @@ LOGGING = {
         },
     },
     "loggers": {
+        "apps.core.services.gemini_client": {
+            "handlers": ["gemini_console"],
+            "level": "INFO",
+            "propagate": False,
+        },
         "apps.core.services.gemini_service": {
             "handlers": ["gemini_console"],
             "level": "INFO",
