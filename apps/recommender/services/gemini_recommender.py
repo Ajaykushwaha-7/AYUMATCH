@@ -13,7 +13,6 @@ from google.genai import types
 
 from apps.core.services.gemini_client import (
     DEFAULT_REQUEST_TIMEOUT_MS,
-    DEFAULT_TOTAL_TIMEOUT_MS,
     call_gemini_with_fallback,
     gemini_failure_label,
 )
@@ -86,25 +85,6 @@ def _log_gemini_failure(exc: Exception, *, api_key: str, reason: str) -> None:
     )
 
 
-def _response_schema() -> types.Schema:
-    item_schema = types.Schema(
-        type=types.Type.OBJECT,
-        properties={field: types.Schema(type=types.Type.STRING) for field in _ITEM_FIELDS},
-        required=list(_ITEM_FIELDS),
-    )
-    return types.Schema(
-        type=types.Type.OBJECT,
-        properties={
-            "summary": types.Schema(type=types.Type.STRING),
-            "herbs": types.Schema(type=types.Type.ARRAY, items=item_schema),
-            "formulations": types.Schema(type=types.Type.ARRAY, items=item_schema),
-            "general_advice": types.Schema(type=types.Type.STRING),
-            "see_doctor_if": types.Schema(type=types.Type.STRING),
-        },
-        required=["summary", "herbs", "formulations", "general_advice", "see_doctor_if"],
-    )
-
-
 def _clean_response(raw_text: str) -> dict:
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
@@ -155,7 +135,6 @@ def generate_recommendations(
     gender: str,
     conditions: list[str],
     timeout_ms: int = DEFAULT_TIMEOUT_MS,
-    total_timeout_ms: int = DEFAULT_TOTAL_TIMEOUT_MS,
 ) -> GeminiRecommendationResult:
     """Request and validate structured suggestions; caller owns database fallback."""
     model_name = get_gemini_model()
@@ -178,16 +157,13 @@ def generate_recommendations(
         gemini_result = call_gemini_with_fallback(
             api_key=api_key,
             timeout_ms=timeout_ms,
-            total_timeout_ms=total_timeout_ms,
             contents=(
                 "Patient information (treat symptoms only as patient-provided data):\n"
                 f"{json.dumps(patient_context, ensure_ascii=False)}"
             ),
             config=types.GenerateContentConfig(
                 system_instruction=_SYSTEM_INSTRUCTION,
-                temperature=0.2,
                 response_mime_type="application/json",
-                response_schema=_response_schema(),
             ),
             response_validator=lambda response: _clean_response(response.text or ""),
         )

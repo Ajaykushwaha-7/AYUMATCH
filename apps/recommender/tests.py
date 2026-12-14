@@ -447,6 +447,11 @@ class GeminiRecommendationServiceTests(TestCase):
             mock_client.call_args.kwargs["http_options"].timeout,
             DEFAULT_REQUEST_TIMEOUT_MS,
         )
+        self.assertIsInstance(call.kwargs["contents"], str)
+        self.assertIsInstance(call.kwargs["config"].system_instruction, str)
+        self.assertEqual(call.kwargs["config"].response_mime_type, "application/json")
+        self.assertIsNone(call.kwargs["config"].response_schema)
+        self.assertIsNone(call.kwargs["config"].temperature)
         system_instruction = call.kwargs["config"].system_instruction.lower()
         self.assertIn("charaka samhita", system_instruction)
         self.assertIn("do not give dosages", system_instruction)
@@ -515,8 +520,8 @@ class GeminiRecommendationServiceTests(TestCase):
             result.fallback_label,
             "Google rate limit reached, please retry in a minute",
         )
-        self.assertEqual(mock_client.return_value.models.generate_content.call_count, 6)
-        self.assertEqual(mock_sleep.call_count, 3)
+        self.assertEqual(mock_client.return_value.models.generate_content.call_count, 3)
+        self.assertEqual(mock_sleep.call_count, 1)
 
     @override_settings(GEMINI_API_KEY="fake-test-key")
     @patch("apps.core.services.gemini_client.genai.Client")

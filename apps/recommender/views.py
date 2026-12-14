@@ -1,10 +1,7 @@
 """Views for Ayurvedic symptom assessment and HTMX recommendation partials."""
 
-import time
-
 from django.shortcuts import redirect, render
 
-from apps.core.services.gemini_client import DEFAULT_TOTAL_TIMEOUT_MS
 from apps.core.services.gemini_service import extract_symptoms
 from apps.recommender.services.gemini_recommender import generate_recommendations
 from apps.recommender.services.recommendation_service import (
@@ -40,11 +37,7 @@ def results(request):
         condition_choices = dict(form.fields["conditions"].choices)
         condition_codes = form.cleaned_data.get("conditions", [])
 
-        gemini_deadline = time.monotonic() + DEFAULT_TOTAL_TIMEOUT_MS / 1000
-        extraction = extract_symptoms(
-            symptoms_text,
-            total_timeout_ms=DEFAULT_TOTAL_TIMEOUT_MS,
-        )
+        extraction = extract_symptoms(symptoms_text)
         bundle = build_recommendations(
             raw_symptom_text=symptoms_text,
             extraction=extraction,
@@ -57,10 +50,6 @@ def results(request):
             age=age,
             gender=gender_code,
             conditions=condition_codes,
-            total_timeout_ms=max(
-                0,
-                int((gemini_deadline - time.monotonic()) * 1000),
-            ),
         )
         if gemini_result.recommendations is not None:
             context["ai_model_name"] = gemini_result.model_name

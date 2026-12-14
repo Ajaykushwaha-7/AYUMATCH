@@ -12,6 +12,10 @@ from apps.core.services.gemini_service import (
     fallback_keyword_match,
 )
 from apps.core.services.gemini_config import get_gemini_models
+from apps.core.services.gemini_client import (
+    DEFAULT_REQUEST_TIMEOUT_MS,
+    get_gemini_timeout_ms,
+)
 from apps.materia_medica.models import Symptom, SymptomSynonym
 
 
@@ -81,6 +85,11 @@ class GeminiServiceTests(TestCase):
         self.assertIn("khatti dakar", call_kwargs["contents"])
         self.assertIn("neend na aana", call_kwargs["contents"])
         self.assertIn("NEVER suggest", call_kwargs["config"].system_instruction)
+        self.assertIsInstance(call_kwargs["contents"], str)
+        self.assertIsInstance(call_kwargs["config"].system_instruction, str)
+        self.assertEqual(call_kwargs["config"].response_mime_type, "application/json")
+        self.assertIsNone(call_kwargs["config"].response_schema)
+        self.assertIsNone(call_kwargs["config"].temperature)
 
     @override_settings(GEMINI_API_KEY="fake-test-key")
     @patch("apps.core.services.gemini_client.genai.Client")
@@ -132,6 +141,31 @@ class GeminiServiceTests(TestCase):
         self.assertEqual(result.fallback_reason, "timeout")
         self.assertEqual(result.matched_names, ["Insomnia"])
 
+    @override_settings(GEMINI_TIMEOUT_SECONDS=5)
+    def test_configured_gemini_timeout_is_clamped_to_ten_seconds(self):
+        self.assertEqual(get_gemini_timeout_ms(), 10000)
+
+    @override_settings(GEMINI_TIMEOUT_SECONDS=20)
+    def test_configured_gemini_timeout_is_converted_to_milliseconds(self):
+        self.assertEqual(get_gemini_timeout_ms(), 20000)
+
+    @override_settings(GEMINI_API_KEY="fake-test-key")
+    @patch("apps.core.services.gemini_client.genai.Client")
+    def test_explicit_timeout_cannot_go_below_ten_seconds(self, mock_client_cls):
+        mock_client = MagicMock()
+        mock_client.models.generate_content.return_value = SimpleNamespace(
+            text='["Cough"]'
+        )
+        mock_client_cls.return_value = mock_client
+
+        result = extract_symptoms("khansi", timeout_ms=4000)
+
+        self.assertTrue(result.used_gemini)
+        self.assertEqual(
+            mock_client_cls.call_args.kwargs["http_options"].timeout,
+            10000,
+        )
+
     @override_settings(GEMINI_API_KEY="fake-test-key")
     @patch("apps.core.services.gemini_client.genai.Client")
     def test_invalid_json_falls_back_gracefully(self, mock_client_cls):
@@ -162,8 +196,8 @@ class GeminiServiceTests(TestCase):
         self.assertFalse(result.used_gemini)
         self.assertEqual(result.fallback_reason, "rate_limit")
         self.assertEqual(result.matched_names, ["Cough"])
-        self.assertEqual(mock_client.models.generate_content.call_count, 6)
-        self.assertEqual(mock_sleep.call_count, 3)
+        self.assertEqual(mock_client.models.generate_content.call_count, 3)
+        self.assertEqual(mock_sleep.call_count, 1)
 
     @override_settings(GEMINI_API_KEY="bad-key")
     @patch("apps.core.services.gemini_client.genai.Client")
@@ -179,6 +213,49 @@ class GeminiServiceTests(TestCase):
         self.assertFalse(result.used_gemini)
         self.assertEqual(result.fallback_reason, "invalid_api_key")
         self.assertEqual(result.matched_names, ["Cough"])
+
+    @override_settings(
+        GEMINI_API_KEY="secret-test-key",
+        GEMINI_MODEL="test-model",
+        GEMINI_MODELS="test-model",
+    )
+    @patch("apps.core.services.gemini_client.genai.Client")
+    def test_bad_request_logs_google_details_without_api_key(self, mock_client_cls):
+        mock_client = MagicMock()
+        mock_client.models.generate_content.side_effect = genai_errors.APIError(
+            400,
+            {
+                "error": {
+                    "message": (
+                        "Unsupported generation config secret-test-key. "
+                        "Manually set deadline 4s is too short."
+                    ),
+                    "status": "INVALID_ARGUMENT",
+                    "details": [
+                        {
+                            "fieldViolations": [
+                                {"field": "generationConfig.responseSchema"}
+                            ]
+                        }
+                    ],
+                }
+            },
+        )
+        mock_client_cls.return_value = mock_client
+
+        with self.assertLogs("apps.core.services.gemini_client", level="WARNING") as logs:
+            result = extract_symptoms("khansi")
+
+        self.assertFalse(result.used_gemini)
+        output = "\n".join(logs.output)
+        self.assertIn("http_status=400", output)
+        self.assertIn("google_status=INVALID_ARGUMENT", output)
+        self.assertIn("Unsupported generation config [REDACTED]", output)
+        self.assertIn("Gemini timeout configuration bug", output)
+        self.assertIn(f"timeout_ms={DEFAULT_REQUEST_TIMEOUT_MS}", output)
+        self.assertIn("generationConfig.responseSchema", output)
+        self.assertNotIn("secret-test-key", output)
+        self.assertEqual(mock_client.models.generate_content.call_count, 1)
 
     @override_settings(
         GEMINI_MODEL="models/preferred",

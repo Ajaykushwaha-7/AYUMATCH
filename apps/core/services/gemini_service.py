@@ -13,7 +13,6 @@ from google.genai import types
 
 from apps.core.services.gemini_client import (
     DEFAULT_REQUEST_TIMEOUT_MS,
-    DEFAULT_TOTAL_TIMEOUT_MS,
     call_gemini_with_fallback,
     gemini_failure_label,
 )
@@ -216,7 +215,6 @@ def extract_symptoms(
     raw_text: str,
     *,
     timeout_ms: int = DEFAULT_TIMEOUT_MS,
-    total_timeout_ms: int = DEFAULT_TOTAL_TIMEOUT_MS,
 ) -> SymptomExtractionResult:
     """
     Extract canonical database Symptoms from user free-text using Gemini,
@@ -250,19 +248,13 @@ def extract_symptoms(
             api_key=api_key,
             contents=_build_prompt(cleaned_input, symptoms),
             timeout_ms=timeout_ms,
-            total_timeout_ms=total_timeout_ms,
             response_validator=lambda response: _validate_and_resolve_names(
                 response.text or "",
                 symptoms,
             ),
             config=types.GenerateContentConfig(
                 system_instruction=_SYSTEM_INSTRUCTION,
-                temperature=0.0,
                 response_mime_type="application/json",
-                response_schema=types.Schema(
-                    type=types.Type.ARRAY,
-                    items=types.Schema(type=types.Type.STRING),
-                ),
             ),
         )
         if gemini_result.response is None:

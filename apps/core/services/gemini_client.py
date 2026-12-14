@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from django.conf import settings
 from google import genai
 from google.genai import types
 
@@ -14,9 +16,24 @@ from apps.core.services.gemini_config import get_gemini_models
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_REQUEST_TIMEOUT_MS = 3500
-DEFAULT_TOTAL_TIMEOUT_MS = 25000
+DEFAULT_REQUEST_TIMEOUT_SECONDS = 25
+MIN_REQUEST_TIMEOUT_SECONDS = 10
+MIN_REQUEST_TIMEOUT_MS = MIN_REQUEST_TIMEOUT_SECONDS * 1000
+MAX_GEMINI_ATTEMPTS = 3
 RETRY_DELAY_SECONDS = 1
+
+
+def get_gemini_timeout_ms() -> int:
+    """Return the configured request timeout in milliseconds, clamped to 10 seconds."""
+    timeout_seconds = getattr(
+        settings,
+        "GEMINI_TIMEOUT_SECONDS",
+        os.getenv("GEMINI_TIMEOUT_SECONDS", str(DEFAULT_REQUEST_TIMEOUT_SECONDS)),
+    )
+    return max(MIN_REQUEST_TIMEOUT_SECONDS, int(timeout_seconds)) * 1000
+
+
+DEFAULT_REQUEST_TIMEOUT_MS = get_gemini_timeout_ms()
 _FAILURE_LABELS = {
     "missing_api_key": "Gemini API key is not configured",
     "servers_busy": "Google servers busy, please retry in a minute",
@@ -74,26 +91,47 @@ def classify_gemini_error(exc: Exception) -> tuple[str, int | None]:
     return "api_error", status_code
 
 
+def _google_error_fields(details: Any) -> list[str]:
+    """Extract Google API field paths without logging the full response payload."""
+    fields: list[str] = []
+
+    def visit(value: Any) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key in ("field", "field_name") and isinstance(child, str):
+                    if child not in fields:
+                        fields.append(child)
+                else:
+                    visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    visit(details)
+    return fields
+
+
 def call_gemini_with_fallback(
     *,
     api_key: str,
     contents: str,
     config: types.GenerateContentConfig,
     timeout_ms: int = DEFAULT_REQUEST_TIMEOUT_MS,
-    total_timeout_ms: int = DEFAULT_TOTAL_TIMEOUT_MS,
     response_validator: Callable[[Any], Any] | None = None,
 ) -> GeminiCallResult:
-    """Try configured models, retrying transient 429/503 errors once per model."""
+    """Try configured models with a fixed timeout and at most three API attempts."""
     models = get_gemini_models()
-    deadline = time.monotonic() + total_timeout_ms / 1000
     last_reason = "api_error"
+    last_model_name = models[0]
+    attempt_count = 0
+    request_timeout_ms = max(MIN_REQUEST_TIMEOUT_MS, int(timeout_ms))
 
     for model_name in models:
         for attempt in range(2):
-            remaining_ms = int((deadline - time.monotonic()) * 1000)
-            if remaining_ms <= 0:
-                return GeminiCallResult(None, model_name, "timeout")
-            request_timeout_ms = min(timeout_ms, remaining_ms)
+            if attempt_count >= MAX_GEMINI_ATTEMPTS:
+                return GeminiCallResult(None, last_model_name, last_reason)
+            attempt_count += 1
+            last_model_name = model_name
 
             try:
                 client = genai.Client(
@@ -123,6 +161,38 @@ def call_gemini_with_fallback(
                 return GeminiCallResult(validated_response, model_name)
             except Exception as exc:
                 last_reason, status_code = classify_gemini_error(exc)
+                deadline_configuration_error = False
+                if status_code == 400:
+                    google_status = getattr(exc, "status", None) or "unknown"
+                    message = getattr(exc, "message", None) or str(exc)
+                    fields = _google_error_fields(getattr(exc, "details", None))
+                    if api_key:
+                        message = message.replace(api_key, "[REDACTED]")
+                        google_status = str(google_status).replace(
+                            api_key, "[REDACTED]"
+                        )
+                        fields = [
+                            field.replace(api_key, "[REDACTED]") for field in fields
+                        ]
+                    deadline_configuration_error = "deadline" in message.lower()
+                    if deadline_configuration_error:
+                        logger.error(
+                            "Gemini timeout configuration bug: Google rejected the "
+                            "request deadline model=%s timeout_ms=%s "
+                            "google_status=%s message=%s",
+                            model_name,
+                            request_timeout_ms,
+                            google_status,
+                            message,
+                        )
+                    logger.warning(
+                        "Gemini 400 response model=%s http_status=400 "
+                        "google_status=%s message=%s field=%s",
+                        model_name,
+                        google_status,
+                        message,
+                        ", ".join(fields) if fields else "unknown",
+                    )
                 logger.warning(
                     "Gemini attempt failed model=%s status=%s reason=%s",
                     model_name,
@@ -130,11 +200,16 @@ def call_gemini_with_fallback(
                     last_reason,
                 )
 
-                if status_code in (429, 503) and attempt == 0:
-                    if time.monotonic() + RETRY_DELAY_SECONDS >= deadline:
-                        return GeminiCallResult(None, model_name, "timeout")
+                if deadline_configuration_error:
+                    return GeminiCallResult(None, model_name, last_reason)
+
+                if (
+                    status_code in (429, 503)
+                    and attempt == 0
+                    and attempt_count < MAX_GEMINI_ATTEMPTS
+                ):
                     time.sleep(RETRY_DELAY_SECONDS)
                     continue
                 break
 
-    return GeminiCallResult(None, models[-1], last_reason)
+    return GeminiCallResult(None, last_model_name, last_reason)
