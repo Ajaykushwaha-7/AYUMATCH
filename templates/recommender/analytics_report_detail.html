@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — {{ ui.analytics_assessment_detail }}{% endblock %}
+
+{% block content %}
+<section class="analytics-page">
+    <p><a class="btn-secondary" href="{% url 'recommender:analytics_dashboard' %}">&larr; {{ ui.analytics_dashboard }}</a></p>
+    <article class="analytics-panel analytics-detail">
+        <h1 class="card-heading">{{ ui.analytics_assessment_detail }}</h1>
+        <dl class="analytics-detail-list">
+            <dt>{{ ui.analytics_assessment_id }}</dt><dd>{{ report.pk }}</dd>
+            <dt>{{ ui.analytics_user }}</dt><dd>{{ user_name }}</dd>
+            <dt>{{ ui.analytics_date }}</dt><dd>{{ report.created_at|date:"DATETIME_FORMAT" }}</dd>
+            <dt>{{ ui.analytics_symptoms }}</dt><dd>{{ report.raw_symptom_text }}</dd>
+            <dt>{{ ui.analytics_age }}</dt>
+            <dd>{% if report.age or report.age == 0 %}{{ report.age }}{% else %}{{ ui.not_specified }}{% endif %}</dd>
+            <dt>{{ ui.analytics_gender }}</dt><dd>{{ gender }}</dd>
+            <dt>{{ ui.analytics_conditions }}</dt>
+            <dd>{% if conditions %}{{ conditions|join:", " }}{% else %}{{ ui.none_selected }}{% endif %}</dd>
+            <dt>{{ ui.analytics_answer_language }}</dt><dd>{{ answer_language }}</dd>
+            <dt>{{ ui.analytics_source }}</dt><dd>{{ source }}</dd>
+            <dt>{{ ui.analytics_matched_symptoms }}</dt>
+            <dd>
+                {% for symptom in matched_symptoms %}
+                    {{ symptom.name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    {{ ui.not_specified }}
+                {% endfor %}
+            </dd>
+            <dt>{{ ui.analytics_extracted_terms }}</dt>
+            <dd><pre class="analytics-json">{{ extracted_terms_json }}</pre></dd>
+            <dt>{{ ui.analytics_recommendations }}</dt>
+            <dd><pre class="analytics-json">{{ recommendations_json }}</pre></dd>
+            <dt>{{ ui.analytics_top_herbs }}</dt>
+            <dd>
+                {% for herb in herbs %}
+                    {{ herb.name_sanskrit }} ({{ herb.name_english }}){% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    {{ ui.not_specified }}
+                {% endfor %}
+            </dd>
+            <dt>{{ ui.analytics_top_formulations }}</dt>
+            <dd>
+                {% for formulation in formulations %}
+                    {{ formulation.name_sanskrit }} ({{ formulation.name_english }}){% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    {{ ui.not_specified }}
+                {% endfor %}
+            </dd>
+        </dl>
+    </article>
+</section>
+{% endblock %}

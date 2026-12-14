@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — {{ ui.dashboard_title }}{% endblock %}
+
+{% block content %}
+<section class="analytics-page">
+    <header class="analytics-heading">
+        <h1 class="card-heading">{{ ui.dashboard_title }}</h1>
+        <p class="card-lead">{{ ui.dashboard_intro }}</p>
+    </header>
+
+    <section class="analytics-summary-grid" aria-label="{{ ui.dashboard_title }}">
+        <article class="analytics-summary-card">
+            <span>{{ ui.analytics_total_users }}</span>
+            <strong>{{ summary.total_users }}</strong>
+        </article>
+        <article class="analytics-summary-card">
+            <span>{{ ui.analytics_total_assessments }}</span>
+            <strong>{{ summary.total_assessments }}</strong>
+        </article>
+        <article class="analytics-summary-card">
+            <span>{{ ui.analytics_today_assessments }}</span>
+            <strong>{{ summary.today_assessments }}</strong>
+        </article>
+        <article class="analytics-summary-card">
+            <span>{{ ui.analytics_gemini }}</span>
+            <strong>{{ summary.gemini_assessments }}</strong>
+        </article>
+        <article class="analytics-summary-card">
+            <span>{{ ui.analytics_fallback }}</span>
+            <strong>{{ summary.fallback_assessments }}</strong>
+        </article>
+        <article class="analytics-summary-card">
+            <span>{{ ui.analytics_guests }}</span>
+            <strong>{{ summary.guest_assessments }}</strong>
+        </article>
+        <article class="analytics-summary-card">
+            <span>{{ ui.analytics_registered }}</span>
+            <strong>{{ summary.registered_assessments }}</strong>
+        </article>
+    </section>
+
+    <section class="analytics-chart-grid">
+        <article class="analytics-panel">
+            <h2>{{ ui.analytics_top_symptoms }}</h2>
+            {% include "recommender/partials/analytics_bars.html" with rows=top_symptoms %}
+        </article>
+        <article class="analytics-panel">
+            <h2>{{ ui.analytics_language_split }}</h2>
+            {% include "recommender/partials/analytics_bars.html" with rows=language_rows %}
+        </article>
+        <article class="analytics-panel">
+            <h2>{{ ui.analytics_gender_split }}</h2>
+            {% include "recommender/partials/analytics_bars.html" with rows=gender_rows %}
+        </article>
+        <article class="analytics-panel">
+            <h2>{{ ui.analytics_age_groups }}</h2>
+            {% include "recommender/partials/analytics_bars.html" with rows=age_rows %}
+        </article>
+        <article class="analytics-panel analytics-panel-wide">
+            <h2>{{ ui.analytics_daily_assessments }}</h2>
+            {% include "recommender/partials/analytics_bars.html" with rows=daily_rows %}
+        </article>
+        <article class="analytics-panel">
+            <h2>{{ ui.analytics_top_herbs }}</h2>
+            {% include "recommender/partials/analytics_bars.html" with rows=top_herbs %}
+        </article>
+        <article class="analytics-panel">
+            <h2>{{ ui.analytics_top_formulations }}</h2>
+            {% include "recommender/partials/analytics_bars.html" with rows=top_formulations %}
+        </article>
+    </section>
+
+    <section class="analytics-panel recent-assessments">
+        <h2>{{ ui.analytics_recent_assessments }}</h2>
+        <div class="analytics-table-wrap">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>{{ ui.analytics_user }}</th>
+                        <th>{{ ui.analytics_date }}</th>
+                        <th>{{ ui.analytics_symptoms }}</th>
+                        <th>{{ ui.analytics_age }}</th>
+                        <th>{{ ui.analytics_gender }}</th>
+                        <th>{{ ui.analytics_conditions }}</th>
+                        <th>{{ ui.analytics_answer_language }}</th>
+                        <th>{{ ui.analytics_source }}</th>
+                        <th><span class="sr-only">{{ ui.analytics_view_details }}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in recent_assessments %}
+                        <tr>
+                            <td>{{ entry.user_name }}</td>
+                            <td>{{ entry.report.created_at|date:"DATETIME_FORMAT" }}</td>
+                            <td>{{ entry.report.raw_symptom_text|truncatechars:80 }}</td>
+                            <td>{% if entry.report.age or entry.report.age == 0 %}{{ entry.report.age }}{% else %}{{ ui.not_specified }}{% endif %}</td>
+                            <td>{{ entry.gender }}</td>
+                            <td>{% if entry.conditions %}{{ entry.conditions|join:", " }}{% else %}{{ ui.none_selected }}{% endif %}</td>
+                            <td>{{ entry.answer_language }}</td>
+                            <td>{{ entry.source }}</td>
+                            <td><a href="{% url 'recommender:analytics_report_detail' entry.report.pk %}">{{ ui.analytics_view_details }}</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="9">{{ ui.analytics_empty }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+{% endblock %}

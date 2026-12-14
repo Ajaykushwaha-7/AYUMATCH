@@ -1,10 +1,12 @@
 """Tests for symptom intake, database recommendations, safety filtering, and HTMX partials."""
 
+from datetime import timedelta
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from google.genai import errors as genai_errors
 
 from apps.core.services.gemini_client import DEFAULT_REQUEST_TIMEOUT_MS
@@ -637,6 +639,141 @@ class SymptomIntakeViewTests(TestCase):
     def test_results_endpoint_get_redirects_home(self):
         response = self.client.get(reverse("recommender:results"))
         self.assertRedirects(response, reverse("core:home"))
+
+
+class AnalyticsDashboardTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.staff = user_model.objects.create_user(
+            username="analytics-staff",
+            password="Strong-Unique-Passphrase-742!",
+            is_staff=True,
+        )
+        self.member = user_model.objects.create_user(
+            username="analytics-member",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        self.fever = Symptom.objects.create(name="Fever", sanskrit_name="Jwara")
+        self.cough = Symptom.objects.create(name="Cough", sanskrit_name="Kasa")
+        self.licorice = Herb.objects.create(
+            name_english="Licorice",
+            name_sanskrit="Yashtimadhu",
+        )
+        self.triphala = Formulation.objects.create(
+            name_english="Triphala Powder",
+            name_sanskrit="Triphala Churna",
+        )
+
+    def test_non_staff_user_gets_forbidden_for_dashboard_and_details(self):
+        report = RecommendationReport.objects.create(
+            raw_symptom_text="private fever symptoms",
+        )
+        self.client.force_login(self.member)
+
+        dashboard = self.client.get(reverse("recommender:analytics_dashboard"))
+        detail = self.client.get(
+            reverse("recommender:analytics_report_detail", args=[report.pk])
+        )
+
+        self.assertEqual(dashboard.status_code, 403)
+        self.assertEqual(detail.status_code, 403)
+
+    def test_dashboard_summarizes_counts_and_orders_top_searched_symptoms(self):
+        registered_gemini_report = RecommendationReport.objects.create(
+            user=self.member,
+            raw_symptom_text="fever and headache",
+            response_language="en",
+            age=17,
+            gender=RecommendationReport.GenderChoices.FEMALE,
+            conditions=["diabetes"],
+            used_gemini=True,
+        )
+        guest_fallback_report = RecommendationReport.objects.create(
+            raw_symptom_text="fever since yesterday",
+            response_language="hi",
+            age=31,
+            gender=RecommendationReport.GenderChoices.MALE,
+            used_gemini=False,
+        )
+        guest_fallback_report.created_at = timezone.now() - timedelta(days=1)
+        guest_fallback_report.save(update_fields=["created_at"])
+        second_guest_report = RecommendationReport.objects.create(
+            raw_symptom_text="persistent cough",
+            response_language="hinglish",
+            age=52,
+            used_gemini=False,
+        )
+
+        registered_gemini_report.matched_symptoms.add(self.fever)
+        guest_fallback_report.matched_symptoms.add(self.fever)
+        second_guest_report.matched_symptoms.add(self.cough)
+        registered_gemini_report.recommended_herbs.add(self.licorice)
+        guest_fallback_report.recommended_herbs.add(self.licorice)
+        second_guest_report.recommended_formulations.add(self.triphala)
+        self.client.force_login(self.staff)
+
+        response = self.client.get(reverse("recommender:analytics_dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        summary = response.context["summary"]
+        self.assertEqual(summary["total_users"], 2)
+        self.assertEqual(summary["total_assessments"], 3)
+        self.assertEqual(summary["today_assessments"], 2)
+        self.assertEqual(summary["gemini_assessments"], 1)
+        self.assertEqual(summary["fallback_assessments"], 2)
+        self.assertEqual(summary["guest_assessments"], 2)
+        self.assertEqual(summary["registered_assessments"], 1)
+        self.assertEqual(
+            response.context["top_symptoms"][0],
+            {"label": "Fever", "count": 2, "bar_width": 100},
+        )
+        self.assertEqual(
+            response.context["top_herbs"][0]["label"],
+            "Yashtimadhu (Licorice)",
+        )
+        self.assertEqual(response.context["top_herbs"][0]["count"], 2)
+        self.assertEqual(
+            response.context["top_formulations"][0]["label"],
+            "Triphala Churna (Triphala Powder)",
+        )
+        self.assertEqual(len(response.context["daily_rows"]), 7)
+        self.assertContains(response, "Recommender analytics")
+        self.assertContains(response, "fever and headache")
+        self.assertContains(response, "Guest")
+
+        detail = self.client.get(
+            reverse(
+                "recommender:analytics_report_detail",
+                args=[registered_gemini_report.pk],
+            )
+        )
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "fever and headache")
+        self.assertContains(detail, "Recommendation data")
+
+    def test_admin_export_action_returns_csv_and_neutralizes_formulas(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username="analytics-admin",
+            email="admin@example.com",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        report = RecommendationReport.objects.create(
+            raw_symptom_text="=HYPERLINK(\"https://example.invalid\")",
+        )
+        self.client.force_login(admin_user)
+
+        response = self.client.post(
+            reverse("admin:recommender_recommendationreport_changelist"),
+            {
+                "action": "export_selected_reports",
+                "_selected_action": [str(report.pk)],
+                "index": "0",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("text/csv"))
+        self.assertIn(b"'=HYPERLINK", response.content)
 
 
 class GeminiRecommendationServiceTests(TestCase):

@@ -35,6 +35,7 @@
                 <nav class="site-nav" aria-label="{{ ui.primary_navigation }}">
                     <a href="{% url 'core:home' %}" class="nav-link">{{ ui.symptom_assessment }}</a>
                     {% if user.is_staff %}
+                        <a href="{% url 'recommender:analytics_dashboard' %}" class="nav-link nav-link-subtle">{{ ui.analytics_dashboard }}</a>
                         <a href="/admin/" class="nav-link nav-link-subtle">{{ ui.knowledge_admin }}</a>
                     {% endif %}
                     {% if user.is_authenticated %}

@@ -1,0 +1,15 @@
+<div class="analytics-bars">
+    {% for row in rows %}
+        <div class="analytics-bar-row">
+            <div class="analytics-bar-label">
+                <span>{{ row.label }}</span>
+                <strong>{{ row.count }}</strong>
+            </div>
+            <div class="analytics-bar-track" role="img" aria-label="{{ row.label }}: {{ row.count }}">
+                <span style="width: {{ row.bar_width }}%;"></span>
+            </div>
+        </div>
+    {% empty %}
+        <p class="analytics-empty">{{ ui.analytics_empty }}</p>
+    {% endfor %}
+</div>

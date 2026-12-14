@@ -1,7 +1,11 @@
 """Views for Ayurvedic symptom assessment and HTMX recommendation partials."""
 
+import json
+
 from django.conf import settings
-from django.shortcuts import redirect, render
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.core.i18n import (
     LANGUAGE_SESSION_KEY,
@@ -11,6 +15,9 @@ from apps.core.i18n import (
     get_labels,
 )
 from apps.core.services.gemini_service import extract_symptoms
+from apps.materia_medica.models import SafetyAlert
+from apps.recommender.models import RecommendationReport
+from apps.recommender.services.analytics_service import build_analytics_context
 from apps.recommender.services.gemini_recommender import generate_recommendations
 from apps.recommender.services.recommendation_service import (
     build_recommendations,
@@ -135,3 +142,104 @@ def results(request):
         else "recommender/results_page.html"
     )
     return render(request, template_name, context)
+
+
+@login_required
+def analytics_dashboard(request):
+    """Show aggregate recommender usage analytics to staff only."""
+    if not request.user.is_staff:
+        raise PermissionDenied
+    language = request.session.get(UI_LANGUAGE_SESSION_KEY, "en")
+    if language not in SUPPORTED_UI_LANGUAGES:
+        language = "en"
+    labels = get_labels(language)
+    context = build_analytics_context(labels)
+
+    condition_labels = {
+        value: labels[f"condition_{value}"]
+        for value, _display in SafetyAlert.ConditionChoices.choices
+    }
+    recent_assessments = []
+    for report in context["recent_assessments"]:
+        response_language_key = f"analytics_language_{report.response_language}"
+        recent_assessments.append(
+            {
+                "report": report,
+                "user_name": (
+                    report.user.username if report.user else labels["analytics_no_user"]
+                ),
+                "gender": labels.get(
+                    f"analytics_gender_{report.gender or 'unknown'}",
+                    labels["analytics_gender_unknown"],
+                ),
+                "conditions": [
+                    condition_labels.get(condition, condition)
+                    for condition in report.conditions
+                ],
+                "answer_language": labels.get(
+                    response_language_key, report.response_language
+                ),
+                "source": labels[
+                    "analytics_gemini_status"
+                    if report.used_gemini
+                    else "analytics_fallback_status"
+                ],
+            }
+        )
+    context.update({"ui": labels, "recent_assessments": recent_assessments})
+    return render(request, "recommender/analytics_dashboard.html", context)
+
+
+@login_required
+def analytics_report_detail(request, report_id):
+    """Show a read-only assessment snapshot to staff."""
+    if not request.user.is_staff:
+        raise PermissionDenied
+    language = request.session.get(UI_LANGUAGE_SESSION_KEY, "en")
+    if language not in SUPPORTED_UI_LANGUAGES:
+        language = "en"
+    labels = get_labels(language)
+    report = get_object_or_404(
+        RecommendationReport.objects.select_related("user").prefetch_related(
+            "matched_symptoms",
+            "recommended_herbs",
+            "recommended_formulations",
+        ),
+        pk=report_id,
+    )
+    context = {
+        "ui": labels,
+        "report": report,
+        "user_name": report.user.username if report.user else labels["analytics_no_user"],
+        "gender": labels.get(
+            f"analytics_gender_{report.gender or 'unknown'}",
+            labels["analytics_gender_unknown"],
+        ),
+        "conditions": [
+            labels.get(f"condition_{condition}", condition)
+            for condition in report.conditions
+        ],
+        "answer_language": labels.get(
+            f"analytics_language_{report.response_language}",
+            report.response_language,
+        ),
+        "source": labels[
+            "analytics_gemini_status"
+            if report.used_gemini
+            else "analytics_fallback_status"
+        ],
+        "matched_symptoms": report.matched_symptoms.all(),
+        "herbs": report.recommended_herbs.all(),
+        "formulations": report.recommended_formulations.all(),
+        "extracted_terms_json": json.dumps(
+            report.extracted_terms,
+            ensure_ascii=False,
+            indent=2,
+        ),
+        "recommendations_json": json.dumps(
+            report.ai_recommendations,
+            ensure_ascii=False,
+            indent=2,
+        ),
+    }
+    return render(request, "recommender/analytics_report_detail.html", context)

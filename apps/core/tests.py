@@ -556,3 +556,24 @@ class AccountViewTests(TestCase):
         response = self.client.get(reverse("core:home"))
 
         self.assertNotContains(response, "Knowledge Admin")
+        self.assertNotContains(response, reverse("recommender:analytics_dashboard"))
+
+        staff_user = get_user_model().objects.create_user(
+            username="analytics-navbar-staff",
+            password="Strong-Unique-Passphrase-742!",
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+        english_response = self.client.get(reverse("core:home"))
+        self.assertContains(english_response, "Dashboard")
+        self.assertContains(
+            english_response,
+            reverse("recommender:analytics_dashboard"),
+        )
+
+        self.client.post(
+            reverse("core:set_ui_language"),
+            {"language": "hi", "next": reverse("core:home")},
+        )
+        hindi_response = self.client.get(reverse("core:home"))
+        self.assertContains(hindi_response, "डैशबोर्ड")
