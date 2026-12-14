@@ -1,78 +1,74 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}AyuMatch — Ayurvedic Symptom Assessment{% endblock %}
+{% block title %}AyuMatch — {{ ui.symptom_assessment }}{% endblock %}
 
 {% block content %}
 <section class="hero-intro">
-    <span class="hero-eyebrow">Classical Dravyaguna Reference</span>
-    <h1 class="hero-title">Explore Classical Ayurvedic Herbs &amp; Formulations</h1>
-    <p class="hero-subtitle">
-        Describe your symptoms below along with optional age, gender, and existing health
-        conditions. AyuMatch prepares your assessment for classical knowledge-base matching
-        and safety screening.
-    </p>
+    <span class="hero-eyebrow">{{ ui.hero_eyebrow }}</span>
+    <h1 class="hero-title">{{ ui.hero_title }}</h1>
+    <p class="hero-subtitle">{{ ui.hero_subtitle }}</p>
 </section>
 
 <section class="botanical-gallery" aria-labelledby="botanical-gallery-heading">
     <div class="gallery-heading-row">
         <div>
-            <span class="gallery-eyebrow">Materia Medica</span>
-            <h2 id="botanical-gallery-heading" class="gallery-title">Featured Ayurvedic Botanicals</h2>
+            <span class="gallery-eyebrow">{{ ui.materia_medica }}</span>
+            <h2 id="botanical-gallery-heading" class="gallery-title">{{ ui.featured_botanicals }}</h2>
         </div>
-        <p class="gallery-lead">A visual guide to commonly referenced classical herbs.</p>
+        <p class="gallery-lead">{{ ui.gallery_lead }}</p>
     </div>
 
     <div class="botanical-grid">
         <figure class="botanical-card">
-            <img src="{% static 'images/ashwagandha.jpg' %}" alt="Ashwagandha botanical illustration">
+            <img src="{% static 'images/ashwagandha.jpg' %}" alt="Ashwagandha {{ ui.botanical_illustration }}">
             <figcaption>
                 <span>Ashwagandha</span>
                 <small>Withania somnifera</small>
             </figcaption>
         </figure>
         <figure class="botanical-card">
-            <img src="{% static 'images/Haridra.jpg' %}" alt="Turmeric botanical illustration">
+            <img src="{% static 'images/Haridra.jpg' %}" alt="Haridra {{ ui.botanical_illustration }}">
             <figcaption>
                 <span>Haridra</span>
                 <small>Curcuma longa</small>
             </figcaption>
         </figure>
         <figure class="botanical-card">
-            <img src="{% static 'images/tulsi.jpg' %}" alt="Tulsi botanical illustration">
+            <img src="{% static 'images/tulsi.jpg' %}" alt="Tulsi {{ ui.botanical_illustration }}">
             <figcaption>
                 <span>Tulsi</span>
                 <small>Ocimum sanctum</small>
             </figcaption>
         </figure>
         <figure class="botanical-card">
-            <img src="{% static 'images/Nimba.jpg' %}" alt="Neem botanical illustration">
+            <img src="{% static 'images/Nimba.jpg' %}" alt="Nimba {{ ui.botanical_illustration }}">
             <figcaption>
                 <span>Nimba</span>
                 <small>Azadirachta indica</small>
             </figcaption>
         </figure>
         <figure class="botanical-card">
-            <img src="{% static 'images/brahmi.jpg' %}" alt="Brahmi botanical illustration">
+            <img src="{% static 'images/brahmi.jpg' %}" alt="Brahmi {{ ui.botanical_illustration }}">
             <figcaption>
                 <span>Brahmi</span>
                 <small>Bacopa monnieri</small>
             </figcaption>
         </figure>
         <figure class="botanical-card">
-            <img src="{% static 'images/triphala.jpg' %}" alt="Triphala fruits botanical illustration">
+            <img src="{% static 'images/triphala.jpg' %}" alt="Triphala {{ ui.botanical_illustration }}">
             <figcaption>
                 <span>Triphala</span>
-                <small>Three-fruit formulation</small>
+                <small>{{ ui.triphala_description }}</small>
             </figcaption>
         </figure>
     </div>
 </section>
 
 <section class="card" aria-labelledby="intake-heading">
-    <h2 id="intake-heading" class="card-heading">Symptom &amp; Safety Intake Form</h2>
+    <h2 id="intake-heading" class="card-heading">{{ ui.form_heading }}</h2>
     <p class="card-lead">
-        Fields marked with <span class="required-mark">*</span> are required.
+        {{ ui.required_fields }}
     </p>
 
     <form
@@ -101,7 +97,8 @@
                 {{ form.response_language.label }}
             </label>
             {{ form.response_language }}
-            <p class="field-hint">{{ ui.response_language_help }}</p>
+            {% for error in form.response_language.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            <p class="field-hint">{{ ui.answer_language_help }}</p>
         </div>
 
         <div class="form-row-two">
@@ -110,6 +107,7 @@
                     {{ form.age.label }}
                 </label>
                 {{ form.age }}
+                {% for error in form.age.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
             </div>
 
             <div class="form-group">
@@ -117,6 +115,7 @@
                     {{ form.gender.label }}
                 </label>
                 {{ form.gender }}
+                {% for error in form.gender.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
             </div>
         </div>
 
@@ -125,6 +124,7 @@
             {% if form.conditions.help_text %}
                 <p class="field-hint">{{ form.conditions.help_text }}</p>
             {% endif %}
+            {% for error in form.conditions.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
             <div class="conditions-grid">
                 {% for checkbox in form.conditions %}
                     <label class="condition-pill" for="{{ checkbox.id_for_label }}">
@@ -141,7 +141,7 @@
             </button>
             <span id="submit-indicator" class="htmx-indicator" role="status" aria-live="polite">
                 <span class="spinner-dot" aria-hidden="true"></span>
-                Gemini is preparing suggestions...
+                {{ ui.submit_waiting }}
             </span>
         </div>
     </form>

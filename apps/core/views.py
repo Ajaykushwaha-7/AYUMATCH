@@ -3,17 +3,19 @@
 from django.conf import settings
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView
-from django.http import JsonResponse
+from django.contrib.auth.views import LoginView, LogoutView
+from django.http import HttpResponseNotAllowed, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from apps.core.i18n import (
     LANGUAGE_SESSION_KEY,
     SUPPORTED_LANGUAGES,
+    SUPPORTED_UI_LANGUAGES,
+    UI_LANGUAGE_SESSION_KEY,
     get_labels,
 )
 from apps.core.services.gemini_service import SymptomExtractionResult
-from apps.materia_medica.models import SafetyAlert
 from apps.recommender.forms import SymptomIntakeForm
 from apps.recommender.models import RecommendationReport
 from apps.recommender.services.recommendation_service import (
@@ -34,15 +36,33 @@ class LocalizedLoginView(LoginView):
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        language = self.request.session.get(LANGUAGE_SESSION_KEY, "en")
-        kwargs["language"] = language if language in SUPPORTED_LANGUAGES else "en"
+        language = self.request.session.get(UI_LANGUAGE_SESSION_KEY, "en")
+        kwargs["language"] = (
+            language if language in SUPPORTED_UI_LANGUAGES else "en"
+        )
         return kwargs
+
+
+class LocalizedLogoutView(LogoutView):
+    """Keep the website language preference when Django clears auth session data."""
+
+    next_page = "core:home"
+
+    def post(self, request, *args, **kwargs):
+        ui_language = request.session.get(UI_LANGUAGE_SESSION_KEY)
+        answer_language = request.session.get(LANGUAGE_SESSION_KEY)
+        response = super().post(request, *args, **kwargs)
+        if ui_language in SUPPORTED_UI_LANGUAGES:
+            request.session[UI_LANGUAGE_SESSION_KEY] = ui_language
+        if answer_language in SUPPORTED_LANGUAGES:
+            request.session[LANGUAGE_SESSION_KEY] = answer_language
+        return response
 
 
 def register(request):
     """Register a user after they agree to save symptom searches for history."""
-    language = request.session.get(LANGUAGE_SESSION_KEY, "en")
-    if language not in SUPPORTED_LANGUAGES:
+    language = request.session.get(UI_LANGUAGE_SESSION_KEY, "en")
+    if language not in SUPPORTED_UI_LANGUAGES:
         language = "en"
     form = RegistrationForm(
         request.POST if request.method == "POST" else None,
@@ -63,8 +83,8 @@ def privacy(request):
 @login_required
 def history(request):
     """Show only the signed-in user's saved assessment reports."""
-    language = request.session.get(LANGUAGE_SESSION_KEY, "en")
-    if language not in SUPPORTED_LANGUAGES:
+    language = request.session.get(UI_LANGUAGE_SESSION_KEY, "en")
+    if language not in SUPPORTED_UI_LANGUAGES:
         language = "en"
     reports = [
         {
@@ -97,12 +117,15 @@ def history_result(request, report_id):
         if report.response_language in SUPPORTED_LANGUAGES
         else "en"
     )
+    request.session[LANGUAGE_SESSION_KEY] = language
+    ui_language = request.session.get(UI_LANGUAGE_SESSION_KEY, "en")
+    if ui_language not in SUPPORTED_UI_LANGUAGES:
+        ui_language = "en"
+    answer_labels = get_labels(language)
     form = SymptomIntakeForm(
         initial={"response_language": language},
-        language=language,
+        language=ui_language,
     )
-    gender_choices = dict(form.fields["gender"].choices)
-    condition_choices = dict(SafetyAlert.ConditionChoices.choices)
     extraction = SymptomExtractionResult(
         matched_symptoms=list(report.matched_symptoms.all()),
         matched_names=report.extracted_terms or [],
@@ -135,9 +158,13 @@ def history_result(request, report_id):
             "submitted": {
                 "symptoms": report.raw_symptom_text,
                 "age": report.age,
-                "gender": gender_choices.get(report.gender, "Not specified"),
+                "gender": (
+                    answer_labels.get(f"gender_{report.gender}", report.gender)
+                    if report.gender
+                    else answer_labels["not_specified"]
+                ),
                 "conditions": [
-                    condition_choices.get(condition, condition)
+                    answer_labels.get(f"condition_{condition}", condition)
                     for condition in report.conditions
                 ],
             },
@@ -149,25 +176,52 @@ def history_result(request, report_id):
             "ai_model_name": "",
             "top_suggestions": top_suggestions,
             "debug": settings.DEBUG,
-            "ui": get_labels(language),
+            "answer_ui": answer_labels,
             "response_language": language,
             "history_back": True,
+            "result_page": True,
         },
     )
 
 
 def home(request):
     """Render the Ayurvedic symptom assessment intake page."""
-    language = request.session.get(LANGUAGE_SESSION_KEY, "en")
+    ui_language = request.session.get(UI_LANGUAGE_SESSION_KEY, "en")
+    if ui_language not in SUPPORTED_UI_LANGUAGES:
+        ui_language = "en"
+    answer_language = request.session.get(LANGUAGE_SESSION_KEY, ui_language)
+    if answer_language not in SUPPORTED_LANGUAGES:
+        answer_language = ui_language
     form = SymptomIntakeForm(
-        initial={"response_language": language},
-        language=language,
+        initial={"response_language": answer_language},
+        language=ui_language,
     )
     return render(
         request,
         "core/home.html",
-        {"form": form, "response_language": language},
+        {
+            "form": form,
+            "response_language": answer_language,
+            "ui_language": ui_language,
+        },
     )
+
+
+def set_ui_language(request):
+    """Set the website UI language without changing the answer language."""
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    language = request.POST.get("language")
+    if language in SUPPORTED_UI_LANGUAGES:
+        request.session[UI_LANGUAGE_SESSION_KEY] = language
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = ""
+    return redirect(next_url or "core:home")
 
 
 def health_check(request):

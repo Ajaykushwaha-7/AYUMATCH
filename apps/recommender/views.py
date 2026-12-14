@@ -6,6 +6,8 @@ from django.shortcuts import redirect, render
 from apps.core.i18n import (
     LANGUAGE_SESSION_KEY,
     SUPPORTED_LANGUAGES,
+    SUPPORTED_UI_LANGUAGES,
+    UI_LANGUAGE_SESSION_KEY,
     get_labels,
 )
 from apps.core.services.gemini_service import extract_symptoms
@@ -24,25 +26,29 @@ def results(request):
     if request.method != "POST":
         return redirect("core:home")
 
-    session_language = request.session.get(LANGUAGE_SESSION_KEY, "en")
+    ui_language = request.session.get(UI_LANGUAGE_SESSION_KEY, "en")
+    if ui_language not in SUPPORTED_UI_LANGUAGES:
+        ui_language = "en"
+    session_language = request.session.get(LANGUAGE_SESSION_KEY, ui_language)
     if session_language not in SUPPORTED_LANGUAGES:
-        session_language = "en"
+        session_language = ui_language
     requested_language = request.POST.get("response_language", "")
-    form_language = (
+    response_language = (
         requested_language
         if requested_language in SUPPORTED_LANGUAGES
         else session_language
     )
     form = SymptomIntakeForm(
         request.POST,
-        initial={"response_language": session_language},
-        language=form_language,
+        initial={"response_language": response_language},
+        language=ui_language,
     )
     form_valid = form.is_valid()
-    response_language = form.cleaned_data.get("response_language", form_language)
+    response_language = form.cleaned_data.get("response_language", response_language)
     if response_language not in SUPPORTED_LANGUAGES:
         response_language = session_language
     request.session[LANGUAGE_SESSION_KEY] = response_language
+    answer_labels = get_labels(response_language)
     context = {
         "form": form,
         "submitted": None,
@@ -54,16 +60,15 @@ def results(request):
         "ai_model_name": "",
         "top_suggestions": [],
         "debug": settings.DEBUG,
-        "ui": get_labels(response_language),
+        "answer_ui": answer_labels,
         "response_language": response_language,
+        "result_page": True,
     }
 
     if form_valid:
         symptoms_text = form.cleaned_data["symptoms"]
         age = form.cleaned_data.get("age")
         gender_code = form.cleaned_data.get("gender") or ""
-        gender_choices = dict(form.fields["gender"].choices)
-        condition_choices = dict(form.fields["conditions"].choices)
         condition_codes = form.cleaned_data.get("conditions", [])
 
         extraction = extract_symptoms(symptoms_text)
@@ -110,8 +115,15 @@ def results(request):
         context["submitted"] = {
             "symptoms": symptoms_text,
             "age": age,
-            "gender": gender_choices.get(gender_code, "Not specified") if gender_code else "Not specified",
-            "conditions": [condition_choices.get(code, code) for code in condition_codes],
+            "gender": (
+                answer_labels.get(f"gender_{gender_code}", gender_code)
+                if gender_code
+                else answer_labels["not_specified"]
+            ),
+            "conditions": [
+                answer_labels.get(f"condition_{code}", code)
+                for code in condition_codes
+            ],
         }
         context["extraction"] = extraction
         context["bundle"] = bundle

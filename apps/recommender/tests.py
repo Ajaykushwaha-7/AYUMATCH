@@ -161,7 +161,7 @@ class SymptomIntakeViewTests(TestCase):
             list(form.fields["response_language"].choices),
             [
                 ("en", "English"),
-                ("hi", "हिन्दी (देवनागरी)"),
+                ("hi", "Hindi (Devanagari)"),
                 ("hinglish", "Hinglish"),
                 ("fr", "Français"),
             ],
@@ -218,10 +218,9 @@ class SymptomIntakeViewTests(TestCase):
 
         home_response = self.client.get(reverse("core:home"))
         home_content = home_response.content.decode("utf-8")
-        self.assertIn('<html lang="hi">', home_content)
-        self.assertIn('<option value="hi" selected>हिन्दी (देवनागरी)</option>', home_content)
-        self.assertIn("शैक्षिक और चिकित्सा अस्वीकरण", home_content)
-        self.assertIn("Noto+Sans+Devanagari", home_content)
+        self.assertIn('<html lang="en">', home_content)
+        self.assertIn('<option value="hi" selected>Hindi (Devanagari)</option>', home_content)
+        self.assertIn("Educational &amp; Medical Disclaimer", home_content)
 
     @override_settings(DEBUG=False)
     @patch("apps.recommender.views.extract_symptoms")
@@ -265,7 +264,8 @@ class SymptomIntakeViewTests(TestCase):
             "hinglish",
         )
         content = response.content.decode("utf-8")
-        self.assertIn('<html lang="hinglish">', content)
+        self.assertIn('<html lang="en">', content)
+        self.assertIn('lang="hinglish"', content)
         self.assertIn("Chhota Jawab", content)
         self.assertIn("Top sujhav", content)
         self.assertIn("Doctor ko kab dikhayein:", content)
@@ -280,7 +280,10 @@ class SymptomIntakeViewTests(TestCase):
         home_response = self.client.get(reverse("core:home"))
         home_content = home_response.content.decode("utf-8")
         self.assertIn('<option value="hinglish" selected>Hinglish</option>', home_content)
-        self.assertIn("AyuMatch paramparik Ayurvedic granthon par aadharit sirf jaankari deta hai", home_content)
+        self.assertIn(
+            "Medical Disclaimer: AyuMatch is an educational decision-support tool",
+            home_content,
+        )
 
     @patch("apps.recommender.views.extract_symptoms")
     def test_ai_results_render_with_missing_null_and_unmatched_recommendations(self, mock_extract):
@@ -627,7 +630,7 @@ class SymptomIntakeViewTests(TestCase):
         )
         self.assertEqual(hinglish_response.status_code, 200)
         self.assertIn(
-            "Yeh field zaroori hai.",
+            "This field is required.",
             hinglish_response.content.decode("utf-8"),
         )
 

@@ -2,7 +2,7 @@
 
 TRANSLATIONS = {
     "en": {
-        "response_language": "Response language",
+        "response_language": "Answer language",
         "language_name": "English",
         "model_response_instruction": (
             "Write the summary, why, cautions, general_advice, and see_doctor_if "
@@ -117,6 +117,52 @@ TRANSLATIONS = {
         "privacy_ai_disclosure": "When Gemini is used, your symptom text and the age, gender, and conditions you provide are sent to Google Gemini to generate recommendations. Google processes that request under its own policies. The registration checkbox covers saving searches for your history, not Google's processing.",
         "back_to_history": "Back to My History",
         "no_account": "You need to sign in to view this page.",
+        "site_tagline": "Classical Ayurvedic Decision Support",
+        "symptom_assessment": "Symptom Assessment",
+        "knowledge_admin": "Knowledge Admin",
+        "primary_navigation": "Primary Navigation",
+        "home_aria_label": "AyuMatch Home",
+        "website_language": "Website language",
+        "footer_meta": "Grounded in Classical Ayurvedic Materia Medica (Dravyaguna & Samhita References)",
+        "hero_eyebrow": "Classical Dravyaguna Reference",
+        "hero_title": "Explore Classical Ayurvedic Herbs & Formulations",
+        "hero_subtitle": "Describe your symptoms below along with optional age, gender, and existing health conditions. AyuMatch prepares your assessment for classical knowledge-base matching and safety screening.",
+        "materia_medica": "Materia Medica",
+        "featured_botanicals": "Featured Ayurvedic Botanicals",
+        "gallery_lead": "A visual guide to commonly referenced classical herbs.",
+        "botanical_illustration": "botanical illustration",
+        "form_heading": "Symptom & Safety Intake Form",
+        "required_fields": "Fields marked with * are required.",
+        "symptoms_label": "Describe your symptoms",
+        "symptoms_placeholder": "e.g., burning sensation in chest after meals, sour belching, mild constipation, and disturbed sleep...",
+        "symptoms_help": "Describe symptoms in English, Hindi, or Hinglish. Typos are okay.",
+        "answer_language_help": "Choose the language used for your results.",
+        "age_label": "Age (years)",
+        "age_placeholder": "Optional (e.g., 34)",
+        "gender_label": "Gender",
+        "gender_prefer_not": "Prefer not to say",
+        "gender_female": "Female",
+        "gender_male": "Male",
+        "gender_other": "Other",
+        "conditions_label": "Existing health conditions",
+        "conditions_help": "Select any applicable conditions so safety alerts can be checked.",
+        "submit_waiting": "Gemini is preparing suggestions...",
+        "invalid_choice": "Select a valid choice.",
+        "invalid_number": "Enter a whole number.",
+        "age_minimum": "Age must be at least 1 year.",
+        "age_maximum": "Age cannot be more than 120 years.",
+        "symptoms_too_long": "Keep the symptom description under 1,500 characters.",
+        "login_invalid": "Please enter a correct username and password.",
+        "registration_password_mismatch": "The two password fields did not match.",
+        "password_help": "Use a strong password that is hard to guess.",
+        "password_validation_error": "Choose a stronger password that meets the password requirements.",
+        "username_taken": "This username is already in use.",
+        "triphala_description": "Three-fruit formulation",
+        "website_language_english": "EN",
+        "website_language_hindi": "हिं",
+        "answer_option_en": "English",
+        "answer_option_hi": "Hindi (Devanagari)",
+        "answer_option_hinglish": "Hinglish",
     },
     "hi": {
         "response_language": "उत्तर की भाषा",
@@ -236,6 +282,52 @@ TRANSLATIONS = {
         "privacy_ai_disclosure": "Gemini का उपयोग होने पर आपके लक्षण और दी गई उम्र, लिंग तथा स्वास्थ्य स्थितियाँ सुझाव बनाने के लिए Google को भेजी जाती हैं। Google अपनी नीतियों के अनुसार इस अनुरोध को संसाधित करता है। पंजीकरण का checkbox इतिहास सहेजने की सहमति है, Google द्वारा प्रसंस्करण की नहीं।",
         "back_to_history": "मेरे इतिहास पर वापस जाएँ",
         "no_account": "यह पृष्ठ देखने के लिए लॉगिन करें।",
+        "site_tagline": "शास्त्रीय आयुर्वेदिक निर्णय सहायता",
+        "symptom_assessment": "लक्षण आकलन",
+        "knowledge_admin": "ज्ञान प्रबंधन",
+        "primary_navigation": "मुख्य नेविगेशन",
+        "home_aria_label": "आयूमैच होम",
+        "website_language": "वेबसाइट की भाषा",
+        "footer_meta": "शास्त्रीय आयुर्वेदिक द्रव्यगुण और संहिता संदर्भों पर आधारित",
+        "hero_eyebrow": "शास्त्रीय द्रव्यगुण संदर्भ",
+        "hero_title": "शास्त्रीय आयुर्वेदिक जड़ी-बूटियाँ और योग देखें",
+        "hero_subtitle": "नीचे अपने लक्षण और चाहें तो उम्र, लिंग तथा स्वास्थ्य स्थितियाँ बताएँ। आयूमैच शास्त्रीय जानकारी से मिलान और सुरक्षा जाँच के लिए आपका आकलन तैयार करता है।",
+        "materia_medica": "द्रव्यगुण",
+        "featured_botanicals": "प्रमुख आयुर्वेदिक वनस्पतियाँ",
+        "gallery_lead": "शास्त्रीय ग्रंथों में अक्सर बताई गई जड़ी-बूटियों का चित्र परिचय।",
+        "botanical_illustration": "वनस्पति का चित्र",
+        "form_heading": "लक्षण और सुरक्षा जानकारी फ़ॉर्म",
+        "required_fields": "तारे (*) से चिह्नित फ़ील्ड ज़रूरी हैं।",
+        "symptoms_label": "अपने लक्षण बताएँ",
+        "symptoms_placeholder": "जैसे, खाना खाने के बाद सीने में जलन, खट्टी डकार, हल्की कब्ज़ और नींद में परेशानी...",
+        "symptoms_help": "लक्षण अंग्रेज़ी, हिंदी या हिंग्लिश में लिखें। टाइपिंग की छोटी गलतियाँ ठीक हैं।",
+        "answer_language_help": "अपने परिणामों की भाषा चुनें।",
+        "age_label": "उम्र (वर्ष)",
+        "age_placeholder": "वैकल्पिक (जैसे, 34)",
+        "gender_label": "लिंग",
+        "gender_prefer_not": "बताना नहीं चाहते",
+        "gender_female": "महिला",
+        "gender_male": "पुरुष",
+        "gender_other": "अन्य",
+        "conditions_label": "पहले से मौजूद स्वास्थ्य स्थितियाँ",
+        "conditions_help": "सुरक्षा चेतावनी जाँचने के लिए लागू स्थितियाँ चुनें।",
+        "submit_waiting": "Gemini सुझाव तैयार कर रहा है...",
+        "invalid_choice": "कृपया सूची में से मान्य विकल्प चुनें।",
+        "invalid_number": "कृपया पूर्ण संख्या लिखें।",
+        "age_minimum": "उम्र कम से कम 1 वर्ष होनी चाहिए।",
+        "age_maximum": "उम्र 120 वर्ष से अधिक नहीं हो सकती।",
+        "symptoms_too_long": "लक्षणों का विवरण 1,500 अक्षरों से छोटा रखें।",
+        "login_invalid": "कृपया सही उपयोगकर्ता नाम और पासवर्ड लिखें।",
+        "registration_password_mismatch": "दोनों पासवर्ड एक जैसे नहीं हैं।",
+        "password_help": "ऐसा मज़बूत पासवर्ड चुनें जिसका अनुमान लगाना कठिन हो।",
+        "password_validation_error": "पासवर्ड की शर्तें पूरी करने के लिए अधिक मज़बूत पासवर्ड चुनें।",
+        "username_taken": "यह उपयोगकर्ता नाम पहले से इस्तेमाल में है।",
+        "triphala_description": "तीन फलों का आयुर्वेदिक योग",
+        "website_language_english": "EN",
+        "website_language_hindi": "हिं",
+        "answer_option_en": "अंग्रेज़ी",
+        "answer_option_hi": "हिंदी (देवनागरी)",
+        "answer_option_hinglish": "हिंग्लिश",
     },
     "hinglish": {
         "response_language": "Jawab ki bhasha",
@@ -356,11 +448,59 @@ TRANSLATIONS = {
         "privacy_ai_disclosure": "Gemini use hone par aapke symptoms aur di hui age, gender, aur health conditions recommendations banane ke liye Google ko bheje jaate hain. Google apni policies ke mutabik request process karta hai. Registration checkbox history save karne ki sahmati hai, Google processing ki nahi.",
         "back_to_history": "Mera history par wapas jaayein",
         "no_account": "Yeh page dekhne ke liye login karein.",
+        "site_tagline": "Paramparik Ayurvedic Faisla Sahayata",
+        "symptom_assessment": "Lakshanon ka aakalan",
+        "knowledge_admin": "Knowledge Admin",
+        "primary_navigation": "Mukhya navigation",
+        "home_aria_label": "AyuMatch Home",
+        "website_language": "Website ki bhasha",
+        "footer_meta": "Paramparik Ayurvedic Dravyaguna aur Samhita sandarbh par aadharit",
+        "hero_eyebrow": "Paramparik Dravyaguna sandarbh",
+        "hero_title": "Paramparik Ayurvedic jadi-bootiyan aur yog dekhein",
+        "hero_subtitle": "Neeche apne lakshan aur chahein to age, gender aur sehat ki sthitiyan batayein. AyuMatch paramparik jaankari se milan aur suraksha jaanch ke liye aapka aakalan taiyar karta hai.",
+        "materia_medica": "Materia Medica",
+        "featured_botanicals": "Khaas Ayurvedic paudhe",
+        "gallery_lead": "Paramparik granthon mein aam taur par bataye gaye jadi-bootiyon ka chitra.",
+        "botanical_illustration": "paudhe ka chitra",
+        "form_heading": "Lakshan aur suraksha ka form",
+        "required_fields": "Taare (*) wale fields bharna zaroori hai.",
+        "symptoms_label": "Apne lakshan batayein",
+        "symptoms_placeholder": "Jaise, khane ke baad seene mein jalan, khatti dakar, halki kabz aur neend mein dikkat...",
+        "symptoms_help": "Lakshan English, Hindi ya Hinglish mein likhein. Typing ki chhoti galtiyan theek hain.",
+        "answer_language_help": "Apne result ki bhasha chunein.",
+        "age_label": "Umar (saal)",
+        "age_placeholder": "Optional (jaise, 34)",
+        "gender_label": "Gender",
+        "gender_prefer_not": "Batana nahi chahte",
+        "gender_female": "Mahila",
+        "gender_male": "Purush",
+        "gender_other": "Doosra",
+        "conditions_label": "Pehle se sehat ki sthitiyan",
+        "conditions_help": "Suraksha chetavani check karne ke liye lagu sthitiyan chunein.",
+        "submit_waiting": "Gemini sujhav taiyar kar raha hai...",
+        "invalid_choice": "Kripya list mein se sahi option chunein.",
+        "invalid_number": "Kripya poori sankhya likhein.",
+        "age_minimum": "Umar kam se kam 1 saal honi chahiye.",
+        "age_maximum": "Umar 120 saal se zyada nahi ho sakti.",
+        "symptoms_too_long": "Lakshanon ka vivaran 1,500 aksharon se chhota rakhein.",
+        "login_invalid": "Kripya sahi username aur password likhein.",
+        "registration_password_mismatch": "Dono password ek jaise nahi hain.",
+        "password_help": "Aisa mazboot password chunein jiska andaza lagana mushkil ho.",
+        "password_validation_error": "Password ki shartein poori karne ke liye aur mazboot password chunein.",
+        "username_taken": "Yeh username pehle se use ho raha hai.",
+        "triphala_description": "Teen phalon ka Ayurvedic yog",
+        "website_language_english": "EN",
+        "website_language_hindi": "हिं",
+        "answer_option_en": "English",
+        "answer_option_hi": "Hindi (Devanagari)",
+        "answer_option_hinglish": "Hinglish",
     },
 }
 
 SUPPORTED_LANGUAGES = frozenset(TRANSLATIONS)
 LANGUAGE_SESSION_KEY = "response_language"
+UI_LANGUAGE_SESSION_KEY = "ui_language"
+SUPPORTED_UI_LANGUAGES = frozenset({"en", "hi"})
 
 
 def get_labels(language: str) -> dict[str, str]:
@@ -376,3 +516,21 @@ def get_labels(language: str) -> dict[str, str]:
 def get_label(key: str, language: str) -> str:
     """Fetch one translated label, falling back to its key for unknown labels."""
     return get_labels(language).get(key, key)
+
+
+class TranslationLookup:
+    """Template-friendly translation lookup with English fallback."""
+
+    def __init__(self, language: str):
+        self.language = language
+
+    def __call__(self, key: str) -> str:
+        return get_label(key, self.language)
+
+    def __getitem__(self, key: str) -> str:
+        return self(key)
+
+    def __getattr__(self, key: str) -> str:
+        if key.startswith("_"):
+            raise AttributeError(key)
+        return self(key)

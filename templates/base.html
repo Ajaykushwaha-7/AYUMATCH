@@ -1,12 +1,12 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="{{ response_language|default:'en' }}">
+<html lang="{{ ui_language|default:'en' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}AyuMatch — Classical Ayurvedic Decision Support{% endblock %}</title>
+    <title>{% block title %}AyuMatch — {{ ui.site_tagline }}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/ayumatch.css' %}">
-    {% if response_language == "hi" %}
+    {% if ui_language == "hi" or result_page and response_language == "hi" %}
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link id="noto-sans-devanagari" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
     <div class="page-shell">
         <header class="site-header">
             <div class="container header-inner">
-                <a href="{% url 'core:home' %}" class="brand" aria-label="AyuMatch Home">
+                <a href="{% url 'core:home' %}" class="brand" aria-label="{{ ui.home_aria_label }}">
                     <span class="brand-mark" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 21c-4.5-2.5-7-6.5-7-11 0-3.5 3-6.5 7-7 4 .5 7 3.5 7 7 0 4.5-2.5 8.5-7 11Z"/>
@@ -29,12 +29,14 @@
                     </span>
                     <span class="brand-text">
                         <span class="brand-name">AyuMatch</span>
-                        <span class="brand-tagline">Classical Ayurvedic Decision Support</span>
+                        <span class="brand-tagline">{{ ui.site_tagline }}</span>
                     </span>
                 </a>
-                <nav class="site-nav" aria-label="Primary Navigation">
-                    <a href="{% url 'core:home' %}" class="nav-link">Symptom Assessment</a>
-                    <a href="/admin/" class="nav-link nav-link-subtle">Knowledge Admin</a>
+                <nav class="site-nav" aria-label="{{ ui.primary_navigation }}">
+                    <a href="{% url 'core:home' %}" class="nav-link">{{ ui.symptom_assessment }}</a>
+                    {% if user.is_staff %}
+                        <a href="/admin/" class="nav-link nav-link-subtle">{{ ui.knowledge_admin }}</a>
+                    {% endif %}
                     {% if user.is_authenticated %}
                         <span class="nav-greeting">{{ ui.greeting }} {{ user.username }}</span>
                         <a href="{% url 'core:history' %}" class="nav-link">{{ ui.my_history }}</a>
@@ -47,6 +49,14 @@
                         <a href="{% url 'core:register' %}" class="nav-link">{{ ui.register }}</a>
                     {% endif %}
                     <a href="{% url 'core:privacy' %}" class="nav-link nav-link-subtle">{{ ui.privacy_link }}</a>
+                    <form method="post" action="{% url 'core:set_ui_language' %}" class="language-switcher">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <span class="sr-only">{{ ui.website_language }}</span>
+                        <button type="submit" name="language" value="en" aria-label="{{ ui.website_language }}: {{ ui.website_language_english }}" {% if ui_language == "en" %}aria-current="true"{% endif %}>{{ ui.website_language_english }}</button>
+                        <span aria-hidden="true">|</span>
+                        <button type="submit" name="language" value="hi" aria-label="{{ ui.website_language }}: {{ ui.website_language_hindi }}" {% if ui_language == "hi" %}aria-current="true"{% endif %}>{{ ui.website_language_hindi }}</button>
+                    </form>
                 </nav>
             </div>
         </header>
@@ -63,16 +73,16 @@
                     <strong
                         id="medical-disclaimer-heading"
                         class="disclaimer-label"
-                    >{{ ui.disclaimer_heading }}</strong>
+                    >{% if result_page %}{{ answer_ui.disclaimer_heading }}{% else %}{{ ui.disclaimer_heading }}{% endif %}</strong>
                     <p
                         id="medical-disclaimer-text"
                         class="disclaimer-text"
                     >
-                        {{ ui.medical_disclaimer }}
+                        {% if result_page %}{{ answer_ui.medical_disclaimer }}{% else %}{{ ui.medical_disclaimer }}{% endif %}
                     </p>
                 </div>
                 <p class="footer-meta">
-                    AyuMatch &middot; Grounded in Classical Ayurvedic Materia Medica (Dravyaguna &amp; Samhita References)
+                    AyuMatch &middot; {{ ui.footer_meta }}
                 </p>
             </div>
         </footer>
@@ -86,10 +96,9 @@
                 ? JSON.parse(translationsElement.textContent)
                 : {};
 
-            function applyResponseLanguage(language) {
+            function applyAnswerLanguage(language) {
                 var labels = translations[language];
                 if (!labels) return;
-                document.documentElement.lang = language;
 
                 var heading = document.getElementById("medical-disclaimer-heading");
                 var disclaimer = document.getElementById("medical-disclaimer-text");
@@ -105,16 +114,10 @@
                 }
             }
 
-            document.body.addEventListener("change", function (event) {
-                if (event.target.name === "response_language") {
-                    applyResponseLanguage(event.target.value);
-                }
-            });
-
             document.body.addEventListener("htmx:afterSwap", function (event) {
                 var languageMarker = event.detail.target.querySelector("[data-response-language]");
                 if (languageMarker) {
-                    applyResponseLanguage(languageMarker.dataset.responseLanguage);
+                    applyAnswerLanguage(languageMarker.dataset.responseLanguage);
                 }
             });
         })();

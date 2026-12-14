@@ -4,10 +4,10 @@
             {% if rec.database_match.name_sanskrit %}
                 {{ rec.database_match.name_sanskrit }}
             {% else %}
-                {{ rec.name_sanskrit|default:ui.name_not_provided }}
+                {{ rec.name_sanskrit|default:answer_ui.name_not_provided }}
             {% endif %}
         {% else %}
-            {{ rec.name_sanskrit|default:ui.name_not_provided }}
+            {{ rec.name_sanskrit|default:answer_ui.name_not_provided }}
         {% endif %}
         {% if rec.database_match %}
             {% if rec.database_match.name_english %}
@@ -20,64 +20,66 @@
         {% endif %}
     </h4>
 
-    <p class="ai-why-line"><strong>{{ ui.why_this_may_help }}</strong> {{ rec.why|default:ui.check_with_practitioner }}</p>
+    <p class="ai-why-line"><strong>{{ answer_ui.why_this_may_help }}</strong> {{ rec.why|default:answer_ui.check_with_practitioner }}</p>
 
     <p class="ai-safety-line">
-        <strong>{{ ui.safety }}</strong>
+        <strong>{{ answer_ui.safety }}</strong>
         {% if rec.cautions %}{{ rec.cautions }}{% endif %}
         {% if rec.database_match %}
             {% for alert in rec.database_match.cautions %}
                 {% if rec.cautions %}; {% endif %}
                 {% if response_language == "hinglish" %}
-                    {{ ui.database_alert_label }} {{ alert.hinglish_title|default:ui.safety_alert_title }}:
-                    {{ alert.hinglish_message|default:ui.untranslated_database_alert }}
+                    {{ answer_ui.database_alert_label }} {{ alert.hinglish_title|default:answer_ui.safety_alert_title }}:
+                    {{ alert.hinglish_message|default:answer_ui.untranslated_database_alert }}
                     <span class="database-alert-original">
-                        {{ ui.database_alert_original }}: {{ alert.title }}: {{ alert.message }}
+                        {{ answer_ui.database_alert_original }}: {{ alert.title }}: {{ alert.message }}
                     </span>
+                {% elif response_language == "hi" %}
+                    {{ answer_ui.database_alert_label }} {{ alert.title }}: {{ alert.message }}
                 {% else %}
-                    {{ ui.database_alert_label }} {{ alert.condition }}: {{ alert.message }}
+                    {{ answer_ui.database_alert_label }} {{ alert.condition }}: {{ alert.message }}
                 {% endif %}
             {% endfor %}
         {% endif %}
         {% if not rec.cautions %}
             {% if rec.database_match %}
-                {% if not rec.database_match.cautions %}{{ ui.check_with_practitioner }}{% endif %}
+                {% if not rec.database_match.cautions %}{{ answer_ui.check_with_practitioner }}{% endif %}
             {% else %}
-                {{ ui.check_with_practitioner }}
+                {{ answer_ui.check_with_practitioner }}
             {% endif %}
         {% endif %}
     </p>
 
     <details class="ai-more-details">
-        <summary>{{ ui.more_details }}</summary>
+        <summary>{{ answer_ui.more_details }}</summary>
         {% if rec.database_match %}
         {% if rec.database_match.properties %}
             <dl class="ai-detail-list">
-                <dt>{{ ui.rasa }}</dt><dd>{{ rec.database_match.properties.rasa|default:ui.not_specified }}</dd>
-                <dt>{{ ui.guna }}</dt><dd>{{ rec.database_match.properties.guna|default:ui.not_specified }}</dd>
-                <dt>{{ ui.virya }}</dt><dd>{{ rec.database_match.properties.virya|default:ui.not_specified }}</dd>
-                <dt>{{ ui.vipaka }}</dt><dd>{{ rec.database_match.properties.vipaka|default:ui.not_specified }}</dd>
+                <dt>{{ answer_ui.rasa }}</dt><dd>{{ rec.database_match.properties.rasa|default:answer_ui.not_specified }}</dd>
+                <dt>{{ answer_ui.guna }}</dt><dd>{{ rec.database_match.properties.guna|default:answer_ui.not_specified }}</dd>
+                <dt>{{ answer_ui.virya }}</dt><dd>{{ rec.database_match.properties.virya|default:answer_ui.not_specified }}</dd>
+                <dt>{{ answer_ui.vipaka }}</dt><dd>{{ rec.database_match.properties.vipaka|default:answer_ui.not_specified }}</dd>
             </dl>
         {% else %}
             <dl class="ai-detail-list">
-                <dt>{{ ui.rasa }}</dt><dd>{{ rec.rasa|default:ui.not_specified }}</dd>
-                <dt>{{ ui.guna }}</dt><dd>{{ rec.guna|default:ui.not_specified }}</dd>
-                <dt>{{ ui.virya }}</dt><dd>{{ rec.virya|default:ui.not_specified }}</dd>
-                <dt>{{ ui.vipaka }}</dt><dd>{{ rec.vipaka|default:ui.not_specified }}</dd>
+                <dt>{{ answer_ui.rasa }}</dt><dd>{{ rec.rasa|default:answer_ui.not_specified }}</dd>
+                <dt>{{ answer_ui.guna }}</dt><dd>{{ rec.guna|default:answer_ui.not_specified }}</dd>
+                <dt>{{ answer_ui.virya }}</dt><dd>{{ rec.virya|default:answer_ui.not_specified }}</dd>
+                <dt>{{ answer_ui.vipaka }}</dt><dd>{{ rec.vipaka|default:answer_ui.not_specified }}</dd>
             </dl>
         {% endif %}
         {% else %}
             <dl class="ai-detail-list">
-                <dt>{{ ui.rasa }}</dt><dd>{{ rec.rasa|default:ui.not_specified }}</dd>
-                <dt>{{ ui.guna }}</dt><dd>{{ rec.guna|default:ui.not_specified }}</dd>
-                <dt>{{ ui.virya }}</dt><dd>{{ rec.virya|default:ui.not_specified }}</dd>
-                <dt>{{ ui.vipaka }}</dt><dd>{{ rec.vipaka|default:ui.not_specified }}</dd>
+                <dt>{{ answer_ui.rasa }}</dt><dd>{{ rec.rasa|default:answer_ui.not_specified }}</dd>
+                <dt>{{ answer_ui.guna }}</dt><dd>{{ rec.guna|default:answer_ui.not_specified }}</dd>
+                <dt>{{ answer_ui.virya }}</dt><dd>{{ rec.virya|default:answer_ui.not_specified }}</dd>
+                <dt>{{ answer_ui.vipaka }}</dt><dd>{{ rec.vipaka|default:answer_ui.not_specified }}</dd>
             </dl>
         {% endif %}
 
         <div class="ai-reference-details">
-            <strong>{{ ui.references }}</strong>
-            <p>{{ rec.reference|default:ui.reference_not_available }}</p>
+            <strong>{{ answer_ui.references }}</strong>
+            <p>{{ rec.reference|default:answer_ui.reference_not_available }}</p>
             {% if rec.database_match %}
                 {% if rec.database_match.references %}
                     <ul class="ref-list">
@@ -85,9 +87,9 @@
                             <li>
                                 <span>{{ ref.text_name }}{% if ref.section %} &mdash; {{ ref.section }}{% endif %}{% if ref.chapter %}, Ch. {{ ref.chapter }}{% endif %}{% if ref.verse %}, v. {{ ref.verse }}{% endif %}</span>
                                 {% if ref.verified %}
-                                    <span class="ref-status ref-verified">{{ ui.verified }}</span>
+                                    <span class="ref-status ref-verified">{{ answer_ui.verified }}</span>
                                 {% else %}
-                                    <span class="ref-status ref-unverified">{{ ui.unverified }}</span>
+                                    <span class="ref-status ref-unverified">{{ answer_ui.unverified }}</span>
                                 {% endif %}
                             </li>
                         {% endfor %}

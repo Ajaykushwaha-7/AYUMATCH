@@ -10,7 +10,9 @@ from django.urls import reverse
 from google.genai import errors as genai_errors
 
 from apps.recommender.models import RecommendationReport
+from apps.core.i18n import TRANSLATIONS, TranslationLookup
 from apps.core.services.gemini_service import (
+    SymptomExtractionResult,
     extract_symptoms,
     fallback_keyword_match,
 )
@@ -412,6 +414,7 @@ class AccountViewTests(TestCase):
         report = RecommendationReport.objects.create(
             user=owner,
             raw_symptom_text="reopen this assessment",
+            response_language="hinglish",
             ai_recommendations={
                 "summary": "Saved assessment summary.",
                 "herbs": [],
@@ -433,6 +436,8 @@ class AccountViewTests(TestCase):
         self.client.force_login(owner)
         response = self.client.get(result_url)
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'lang="hinglish"')
+        self.assertContains(response, "Chhota Jawab")
         self.assertContains(response, "Saved assessment summary.")
         self.assertContains(response, "reopen this assessment")
 
@@ -443,3 +448,111 @@ class AccountViewTests(TestCase):
         self.assertContains(response, "response language")
         self.assertContains(response, "Google Gemini")
         self.assertContains(response, "not shared with other site users")
+
+    def test_ui_language_switch_updates_nav_and_defaults_answer_language(self):
+        response = self.client.post(
+            reverse("core:set_ui_language"),
+            {"language": "hi", "next": reverse("core:home")},
+        )
+        self.assertRedirects(response, reverse("core:home"))
+
+        home_response = self.client.get(reverse("core:home"))
+
+        self.assertContains(home_response, 'lang="hi"')
+        self.assertContains(home_response, "लक्षण आकलन")
+        self.assertNotContains(home_response, ">Symptom Assessment<")
+        self.assertEqual(
+            home_response.context["form"].initial["response_language"],
+            "hi",
+        )
+
+    def test_ui_and_answer_languages_remain_independent(self):
+        self.client.post(
+            reverse("core:set_ui_language"),
+            {"language": "hi", "next": reverse("core:home")},
+        )
+        recommendations = {
+            "summary": "Aapko bukhar aur sir dard hai.",
+            "herbs": [],
+            "formulations": [],
+            "see_doctor_if": "Bukhar badhe to doctor se baat karein.",
+        }
+        bundle = SimpleNamespace(
+            report=None,
+            herbs=[],
+            formulations=[],
+            triggered_alerts=[],
+        )
+        extraction = SymptomExtractionResult(
+            matched_symptoms=[],
+            matched_names=[],
+            used_gemini=True,
+        )
+        with (
+            patch("apps.recommender.views.extract_symptoms", return_value=extraction),
+            patch("apps.recommender.views.build_recommendations", return_value=bundle),
+            patch(
+                "apps.recommender.views.generate_recommendations",
+                return_value=SimpleNamespace(
+                    recommendations=recommendations,
+                    model_name="test-model",
+                    fallback_label="",
+                ),
+            ) as generate,
+            patch(
+                "apps.recommender.views.enrich_ai_recommendations",
+                return_value=(recommendations, [], []),
+            ),
+            patch("apps.recommender.views.build_top_suggestions", return_value=[]),
+        ):
+            response = self.client.post(
+                reverse("recommender:results"),
+                {
+                    "symptoms": "bukhar aur sir dard",
+                    "response_language": "hinglish",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "लक्षण आकलन")
+        self.assertContains(response, "Chhota Jawab")
+        self.assertContains(response, "Aapko bukhar aur sir dard hai.")
+        self.assertContains(response, 'lang="hi"')
+        self.assertContains(response, 'lang="hinglish"')
+        self.assertEqual(response.context["ui_language"], "hi")
+        self.assertEqual(response.context["response_language"], "hinglish")
+        self.assertEqual(
+            generate.call_args.kwargs["response_language"],
+            "hinglish",
+        )
+
+        self.client.post(
+            reverse("core:set_ui_language"),
+            {"language": "en", "next": reverse("core:home")},
+        )
+        home_response = self.client.get(reverse("core:home"))
+        self.assertEqual(
+            home_response.context["form"].initial["response_language"],
+            "hinglish",
+        )
+
+    def test_translation_helper_falls_back_to_english_for_missing_ui_keys(self):
+        with patch.dict(TRANSLATIONS["hi"], {}, clear=True):
+            helper = TranslationLookup("hi")
+            self.assertEqual(
+                helper["site_tagline"],
+                TRANSLATIONS["en"]["site_tagline"],
+            )
+        response = self.client.get(reverse("core:home"))
+        self.assertIsInstance(response.context["translate"], TranslationLookup)
+
+    def test_non_staff_users_do_not_see_the_knowledge_admin_link(self):
+        user = get_user_model().objects.create_user(
+            username="regular-member",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("core:home"))
+
+        self.assertNotContains(response, "Knowledge Admin")

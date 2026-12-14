@@ -1,30 +1,30 @@
 {% if rec.item.properties %}
-    <div class="props-grid" aria-label="{{ ui.more_details }}">
+    <div class="props-grid" aria-label="{{ answer_ui.more_details }}">
         <div class="prop-cell">
-            <span class="prop-label">{{ ui.rasa }}</span>
+            <span class="prop-label">{{ answer_ui.rasa }}</span>
             <span class="prop-value">{{ rec.item.properties.rasa }}</span>
         </div>
         <div class="prop-cell">
-            <span class="prop-label">{{ ui.guna }}</span>
+            <span class="prop-label">{{ answer_ui.guna }}</span>
             <span class="prop-value">{{ rec.item.properties.guna }}</span>
         </div>
         <div class="prop-cell">
-            <span class="prop-label">{{ ui.virya }}</span>
+            <span class="prop-label">{{ answer_ui.virya }}</span>
             <span class="prop-value">{{ rec.item.properties.get_virya_display }}</span>
         </div>
         <div class="prop-cell">
-            <span class="prop-label">{{ ui.vipaka }}</span>
+            <span class="prop-label">{{ answer_ui.vipaka }}</span>
             <span class="prop-value">{{ rec.item.properties.get_vipaka_display }}</span>
         </div>
         {% if rec.item.properties.dosha_effect %}
             <div class="prop-cell prop-cell-wide">
-                <span class="prop-label">{{ ui.dosha_effect }}</span>
+                <span class="prop-label">{{ answer_ui.dosha_effect }}</span>
                 <span class="prop-value">{{ rec.item.properties.dosha_effect }}</span>
             </div>
         {% endif %}
         {% if rec.item.properties.prabhava %}
             <div class="prop-cell prop-cell-wide">
-                <span class="prop-label">{{ ui.prabhava }}</span>
+                <span class="prop-label">{{ answer_ui.prabhava }}</span>
                 <span class="prop-value">{{ rec.item.properties.prabhava }}</span>
             </div>
         {% endif %}
@@ -33,7 +33,7 @@
 
 {% if rec.references %}
     <div class="ref-block">
-        <span class="ref-heading">{{ ui.references }}</span>
+        <span class="ref-heading">{{ answer_ui.references }}</span>
         <ul class="ref-list">
             {% for ref in rec.references %}
                 <li>
@@ -41,9 +41,9 @@
                         {{ ref.text_name }}{% if ref.section %} &mdash; {{ ref.section }}{% endif %}{% if ref.chapter %}, Ch. {{ ref.chapter }}{% endif %}{% if ref.verse %}, v. {{ ref.verse }}{% endif %}
                     </span>
                     {% if ref.verified %}
-                        <span class="ref-status ref-verified">{{ ui.verified }}</span>
+                        <span class="ref-status ref-verified">{{ answer_ui.verified }}</span>
                     {% else %}
-                        <span class="ref-status ref-unverified">{{ ui.unverified_pending }}</span>
+                        <span class="ref-status ref-unverified">{{ answer_ui.unverified_pending }}</span>
                     {% endif %}
                 </li>
             {% endfor %}
