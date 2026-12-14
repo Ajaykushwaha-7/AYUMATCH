@@ -2,6 +2,7 @@
 
 from unittest.mock import Mock, patch
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from google.genai import errors as genai_errors
@@ -166,6 +167,7 @@ class SymptomIntakeViewTests(TestCase):
             ],
         )
         self.assertEqual(set(TRANSLATIONS["en"]), set(TRANSLATIONS["hinglish"]))
+        self.assertEqual(set(TRANSLATIONS["en"]), set(TRANSLATIONS["hi"]))
 
     def test_home_page_renders_form_htmx_and_disclaimer(self):
         response = self.client.get(reverse("core:home"))
@@ -342,6 +344,31 @@ class SymptomIntakeViewTests(TestCase):
             response.content.decode("utf-8"),
         )
 
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_logged_in_assessment_report_is_linked_to_user_and_language(self, mock_extract):
+        user = get_user_model().objects.create_user(
+            username="saved-report-user",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        self.client.force_login(user)
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[],
+            matched_names=[],
+        )
+
+        response = self.client.post(
+            reverse("recommender:results"),
+            data={
+                "symptoms": "bukhar aur sir dard",
+                "response_language": "hinglish",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        report = RecommendationReport.objects.get(raw_symptom_text="bukhar aur sir dard")
+        self.assertEqual(report.user, user)
+        self.assertEqual(report.response_language, "hinglish")
+
     @override_settings(DEBUG=True)
     @patch("apps.recommender.views.extract_symptoms")
     def test_results_endpoint_htmx_post_returns_recommendations_properties_and_alerts(self, mock_extract):
@@ -394,6 +421,7 @@ class SymptomIntakeViewTests(TestCase):
         # Verify RecommendationReport snapshot was persisted.
         report = RecommendationReport.objects.first()
         self.assertIsNotNone(report)
+        self.assertIsNone(report.user)
         self.assertTrue(report.used_gemini)
         self.assertIn(self.avipattikar, report.recommended_formulations.all())
         self.assertIn(self.amalaki, report.recommended_herbs.all())

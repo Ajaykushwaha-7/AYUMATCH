@@ -12,43 +12,11 @@ from apps.core.services.gemini_service import extract_symptoms
 from apps.recommender.services.gemini_recommender import generate_recommendations
 from apps.recommender.services.recommendation_service import (
     build_recommendations,
+    build_top_suggestions,
     enrich_ai_recommendations,
 )
 
 from .forms import SymptomIntakeForm
-
-
-def _build_top_suggestions(recommendations: dict) -> list[dict[str, str]]:
-    """Return up to three named AI suggestions in a template-safe shape."""
-    suggestions = []
-    for recommendation_type in ("formulations", "herbs"):
-        entries = recommendations.get(recommendation_type)
-        if not isinstance(entries, list):
-            continue
-        for entry in entries:
-            if not isinstance(entry, dict):
-                continue
-            database_match = entry.get("database_match")
-            if not isinstance(database_match, dict):
-                database_match = {}
-            name = next(
-                (
-                    value.strip()
-                    for value in (
-                        database_match.get("name_english"),
-                        entry.get("name_english"),
-                        database_match.get("name_sanskrit"),
-                        entry.get("name_sanskrit"),
-                    )
-                    if isinstance(value, str) and value.strip()
-                ),
-                "",
-            )
-            if name:
-                suggestions.append({"name": name})
-                if len(suggestions) == 3:
-                    return suggestions
-    return suggestions
 
 
 def results(request):
@@ -105,6 +73,8 @@ def results(request):
             age=age,
             gender=gender_code,
             conditions=condition_codes,
+            user=request.user if request.user.is_authenticated else None,
+            response_language=response_language,
         )
         gemini_result = generate_recommendations(
             symptoms_text,
@@ -126,7 +96,7 @@ def results(request):
                 gender=gender_code,
             )
             context["ai_recommendations"] = ai_recommendations
-            context["top_suggestions"] = _build_top_suggestions(ai_recommendations)
+            context["top_suggestions"] = build_top_suggestions(ai_recommendations)
             if bundle.report is not None:
                 bundle.report.ai_recommendations = gemini_result.recommendations
                 bundle.report.used_gemini = True

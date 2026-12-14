@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — {{ ui.privacy_heading }}{% endblock %}
+
+{% block content %}
+<article class="card account-card privacy-page">
+    <h1 class="card-heading">{{ ui.privacy_heading }}</h1>
+    <section>
+        <h2>{{ ui.privacy_stored_heading }}</h2>
+        <p>{{ ui.privacy_stored }}</p>
+        <p>{{ ui.privacy_account_data }}</p>
+    </section>
+    <section>
+        <p>{{ ui.privacy_visibility }}</p>
+    </section>
+    <section>
+        <h2>{{ ui.privacy_ai_heading }}</h2>
+        <p>{{ ui.privacy_ai_disclosure }}</p>
+    </section>
+</article>
+{% endblock %}

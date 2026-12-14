@@ -129,6 +129,8 @@ body {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
 .nav-link {
@@ -148,6 +150,106 @@ body {
 .nav-link-subtle {
     color: #d6e2d8;
     border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.nav-greeting {
+    color: #e7c589;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nav-logout-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.nav-button {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+
+.nav-button:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.account-card {
+    max-width: 46rem;
+    margin: 0 auto;
+}
+
+.account-form .btn-primary {
+    margin-top: 0.4rem;
+}
+
+.consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.95rem;
+}
+
+.form-checkbox {
+    flex: 0 0 auto;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.3rem;
+}
+
+.form-error {
+    margin: 0.25rem 0 0;
+    color: var(--danger-text);
+    font-size: 0.88rem;
+}
+
+.account-prompt {
+    margin: 1.2rem 0 0;
+}
+
+.history-list {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+}
+
+.history-item-fields {
+    min-width: 0;
+}
+
+.history-item-fields p {
+    margin: 0.15rem 0;
+    overflow-wrap: anywhere;
+}
+
+.history-open-link {
+    flex: 0 0 auto;
+}
+
+.privacy-page section + section {
+    margin-top: 1.4rem;
+}
+
+.privacy-page h2 {
+    margin: 0 0 0.4rem;
+    color: var(--green-deep);
+    font-size: 1.15rem;
+}
+
+.privacy-page p {
+    margin: 0;
 }
 
 /* Main Content */
@@ -1114,6 +1216,25 @@ textarea.form-control {
 }
 
 @media (max-width: 640px) {
+    .site-nav {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 0.2rem;
+    }
+
+    .nav-link {
+        padding: 0.38rem 0.55rem;
+    }
+
+    .history-item {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .history-open-link {
+        text-align: center;
+    }
+
     .prop-cell-wide {
         grid-column: span 1;
     }

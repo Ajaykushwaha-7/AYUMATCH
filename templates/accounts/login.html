@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — {{ ui.login_heading }}{% endblock %}
+
+{% block content %}
+<section class="card account-card">
+    <h1 class="card-heading">{{ ui.login_heading }}</h1>
+    <form method="post" action="{% url 'core:login' %}" class="account-form">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if form.non_field_errors %}
+            <div class="alert-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}" class="form-label">{{ ui.username_label }}</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}" class="form-label">{{ ui.password_label }}</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button type="submit" class="btn-primary">{{ ui.login_button }}</button>
+    </form>
+    <p class="account-prompt">{{ ui.register_prompt }} <a href="{% url 'core:register' %}">{{ ui.register }}</a></p>
+</section>
+{% endblock %}

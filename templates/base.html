@@ -35,6 +35,18 @@
                 <nav class="site-nav" aria-label="Primary Navigation">
                     <a href="{% url 'core:home' %}" class="nav-link">Symptom Assessment</a>
                     <a href="/admin/" class="nav-link nav-link-subtle">Knowledge Admin</a>
+                    {% if user.is_authenticated %}
+                        <span class="nav-greeting">{{ ui.greeting }} {{ user.username }}</span>
+                        <a href="{% url 'core:history' %}" class="nav-link">{{ ui.my_history }}</a>
+                        <form method="post" action="{% url 'core:logout' %}" class="nav-logout-form">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link nav-button">{{ ui.logout }}</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'core:login' %}" class="nav-link">{{ ui.login }}</a>
+                        <a href="{% url 'core:register' %}" class="nav-link">{{ ui.register }}</a>
+                    {% endif %}
+                    <a href="{% url 'core:privacy' %}" class="nav-link nav-link-subtle">{{ ui.privacy_link }}</a>
                 </nav>
             </div>
         </header>

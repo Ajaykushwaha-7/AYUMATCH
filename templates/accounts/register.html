@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — {{ ui.register_heading }}{% endblock %}
+
+{% block content %}
+<section class="card account-card">
+    <h1 class="card-heading">{{ ui.register_heading }}</h1>
+    <form method="post" action="{% url 'core:register' %}" class="account-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}" class="form-label">{{ ui.username_label }}</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.password1.id_for_label }}" class="form-label">{{ ui.password_label }}</label>
+            {{ form.password1 }}
+            {% if form.password1.help_text %}<div class="field-hint">{{ form.password1.help_text|safe }}</div>{% endif %}
+            {% for error in form.password1.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.password2.id_for_label }}" class="form-label">{{ ui.password_confirm_label }}</label>
+            {{ form.password2 }}
+            {% for error in form.password2.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="form-group">
+            <label class="consent-label" for="{{ form.consent.id_for_label }}">
+                {{ form.consent }}
+                <span>{{ ui.consent_text }}</span>
+            </label>
+            {% for error in form.consent.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+        <p class="field-hint"><a href="{% url 'core:privacy' %}">{{ ui.privacy_link }}</a></p>
+        <button type="submit" class="btn-primary">{{ ui.register_button }}</button>
+    </form>
+    <p class="account-prompt">{{ ui.login_prompt }} <a href="{% url 'core:login' %}">{{ ui.login }}</a></p>
+</section>
+{% endblock %}

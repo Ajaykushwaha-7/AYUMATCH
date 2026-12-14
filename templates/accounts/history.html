@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — {{ ui.history_heading }}{% endblock %}
+
+{% block content %}
+<section class="card account-card">
+    <h1 class="card-heading">{{ ui.history_heading }}</h1>
+    <p class="card-lead">{{ ui.history_intro }}</p>
+    {% if reports %}
+        <div class="history-list">
+            {% for entry in reports %}
+                <article class="history-item">
+                    <div class="history-item-fields">
+                        <p><strong>{{ ui.history_date }}:</strong> {{ entry.report.created_at|date:"DATE_FORMAT" }}</p>
+                        <p><strong>{{ ui.history_symptoms }}:</strong> {{ entry.report.raw_symptom_text }}</p>
+                        <p><strong>{{ ui.history_language }}:</strong> {{ entry.language_name }}</p>
+                    </div>
+                    <a class="btn-secondary history-open-link" href="{% url 'core:history_result' entry.report.id %}">
+                        {{ ui.open_saved_result }}
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-match-box">{{ ui.empty_history }}</p>
+    {% endif %}
+</section>
+{% endblock %}

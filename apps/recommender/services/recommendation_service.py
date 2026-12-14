@@ -50,6 +50,42 @@ class RecommendationBundle:
     report: RecommendationReport | None = None
 
 
+def build_top_suggestions(recommendations: dict | None) -> list[dict[str, str]]:
+    """Return up to three named AI suggestions in a template-safe shape."""
+    if not isinstance(recommendations, dict):
+        return []
+
+    suggestions = []
+    for recommendation_type in ("formulations", "herbs"):
+        entries = recommendations.get(recommendation_type)
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            database_match = entry.get("database_match")
+            if not isinstance(database_match, dict):
+                database_match = {}
+            name = next(
+                (
+                    value.strip()
+                    for value in (
+                        database_match.get("name_english"),
+                        entry.get("name_english"),
+                        database_match.get("name_sanskrit"),
+                        entry.get("name_sanskrit"),
+                    )
+                    if isinstance(value, str) and value.strip()
+                ),
+                "",
+            )
+            if name:
+                suggestions.append({"name": name})
+                if len(suggestions) == 3:
+                    return suggestions
+    return suggestions
+
+
 def _normalize_item_name(value: str) -> str:
     return " ".join(re.sub(r"[^\w\s]+", " ", value.casefold()).split())
 
@@ -274,6 +310,8 @@ def build_recommendations(
     age: int | None = None,
     gender: str = "",
     conditions: list[str] | None = None,
+    user=None,
+    response_language: str = "en",
     save_report: bool = True,
 ) -> RecommendationBundle:
     """Query the classical Materia Medica database for herbs, formulations, and safety alerts."""
@@ -290,6 +328,8 @@ def build_recommendations(
                 age=age,
                 gender=gender,
                 conditions=condition_list,
+                user=user,
+                response_language=response_language,
                 extracted_terms=extraction.matched_names,
                 used_gemini=extraction.used_gemini,
             )
@@ -354,6 +394,8 @@ def build_recommendations(
             age=age,
             gender=gender,
             conditions=condition_list,
+            user=user,
+            response_language=response_language,
             extracted_terms=extraction.matched_names,
             used_gemini=extraction.used_gemini,
         )

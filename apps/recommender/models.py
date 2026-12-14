@@ -1,6 +1,7 @@
 """Models for storing recommendation query snapshots for PDF export and review."""
 
 import uuid
+from django.conf import settings
 from django.db import models
 
 
@@ -13,7 +14,15 @@ class RecommendationReport(models.Model):
         OTHER = "other", "Other"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="recommendation_reports",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
     raw_symptom_text = models.TextField()
+    response_language = models.CharField(max_length=20, default="en")
     age = models.PositiveSmallIntegerField(null=True, blank=True)
     gender = models.CharField(
         max_length=20,

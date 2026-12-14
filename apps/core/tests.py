@@ -4,9 +4,12 @@ import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
+from django.urls import reverse
 from google.genai import errors as genai_errors
 
+from apps.recommender.models import RecommendationReport
 from apps.core.services.gemini_service import (
     extract_symptoms,
     fallback_keyword_match,
@@ -302,3 +305,141 @@ class GeminiServiceTests(TestCase):
         names = [s.name for s in matches]
         self.assertEqual(names, ["Hyperacidity"])
         self.assertNotIn("Memory and Concentration Issues", names)
+
+
+class AccountViewTests(TestCase):
+    def test_navbar_changes_for_authenticated_users(self):
+        guest_response = self.client.get(reverse("core:home"))
+        self.assertContains(guest_response, reverse("core:login"))
+        self.assertContains(guest_response, reverse("core:register"))
+
+        user = get_user_model().objects.create_user(
+            username="nav-user",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        self.client.force_login(user)
+        member_response = self.client.get(reverse("core:home"))
+
+        self.assertContains(member_response, "Hi, nav-user")
+        self.assertContains(member_response, reverse("core:history"))
+        self.assertContains(member_response, reverse("core:logout"))
+        self.assertContains(member_response, 'method="post"')
+
+    def test_registration_requires_consent_and_creates_a_hashed_password(self):
+        registration_url = reverse("core:register")
+        password = "Strong-Unique-Passphrase-742!"
+
+        rejected = self.client.post(
+            registration_url,
+            {
+                "username": "history-user",
+                "password1": password,
+                "password2": password,
+            },
+        )
+        self.assertEqual(rejected.status_code, 200)
+        self.assertFalse(get_user_model().objects.filter(username="history-user").exists())
+
+        response = self.client.post(
+            registration_url,
+            {
+                "username": "history-user",
+                "password1": password,
+                "password2": password,
+                "consent": "on",
+            },
+        )
+
+        self.assertRedirects(response, reverse("core:history"))
+        user = get_user_model().objects.get(username="history-user")
+        self.assertTrue(user.check_password(password))
+        self.assertNotEqual(user.password, password)
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+
+    def test_login_uses_django_authentication_and_redirects_to_history(self):
+        user = get_user_model().objects.create_user(
+            username="login-user",
+            password="Strong-Unique-Passphrase-742!",
+        )
+
+        response = self.client.post(
+            reverse("core:login"),
+            {
+                "username": "login-user",
+                "password": "Strong-Unique-Passphrase-742!",
+            },
+        )
+
+        self.assertRedirects(response, reverse("core:history"))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+
+    def test_history_lists_only_the_signed_in_users_reports(self):
+        owner = get_user_model().objects.create_user(
+            username="history-owner",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        other_user = get_user_model().objects.create_user(
+            username="history-other",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        RecommendationReport.objects.create(
+            user=owner,
+            raw_symptom_text="my symptom search",
+            response_language="hinglish",
+        )
+        RecommendationReport.objects.create(
+            user=other_user,
+            raw_symptom_text="someone-else-private-search",
+        )
+        self.client.force_login(owner)
+
+        response = self.client.get(reverse("core:history"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "my symptom search")
+        self.assertContains(response, "Hinglish")
+        self.assertNotContains(response, "someone-else-private-search")
+
+    def test_history_result_is_owner_only_and_guests_are_redirected(self):
+        owner = get_user_model().objects.create_user(
+            username="report-owner",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        other_user = get_user_model().objects.create_user(
+            username="report-other",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        report = RecommendationReport.objects.create(
+            user=owner,
+            raw_symptom_text="reopen this assessment",
+            ai_recommendations={
+                "summary": "Saved assessment summary.",
+                "herbs": [],
+                "formulations": [],
+            },
+            used_gemini=True,
+        )
+        result_url = reverse("core:history_result", args=[report.id])
+
+        self.assertRedirects(
+            self.client.get(result_url),
+            f"{reverse('core:login')}?next={result_url}",
+            fetch_redirect_response=False,
+        )
+
+        self.client.force_login(other_user)
+        self.assertEqual(self.client.get(result_url).status_code, 404)
+
+        self.client.force_login(owner)
+        response = self.client.get(result_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Saved assessment summary.")
+        self.assertContains(response, "reopen this assessment")
+
+    def test_privacy_page_discloses_stored_fields_and_gemini_processing(self):
+        response = self.client.get(reverse("core:privacy"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "response language")
+        self.assertContains(response, "Google Gemini")
+        self.assertContains(response, "not shared with other site users")
