@@ -96,6 +96,14 @@
             {% endif %}
         </div>
 
+        <div class="form-group response-language-group">
+            <label for="{{ form.response_language.id_for_label }}" class="form-label">
+                {{ form.response_language.label }}
+            </label>
+            {{ form.response_language }}
+            <p class="field-hint">{{ ui.response_language_help }}</p>
+        </div>
+
         <div class="form-row-two">
             <div class="form-group">
                 <label for="{{ form.age.id_for_label }}" class="form-label">
@@ -129,7 +137,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn-primary">
-                Analyze Symptoms
+                {{ ui.analyze_symptoms }}
             </button>
             <span id="submit-indicator" class="htmx-indicator" role="status" aria-live="polite">
                 <span class="spinner-dot" aria-hidden="true"></span>

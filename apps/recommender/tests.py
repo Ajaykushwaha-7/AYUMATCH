@@ -7,6 +7,7 @@ from django.urls import reverse
 from google.genai import errors as genai_errors
 
 from apps.core.services.gemini_client import DEFAULT_REQUEST_TIMEOUT_MS
+from apps.core.i18n import TRANSLATIONS
 from apps.core.services.gemini_service import SymptomExtractionResult
 from apps.materia_medica.models import (
     Formulation,
@@ -19,6 +20,7 @@ from apps.materia_medica.models import (
     SymptomSynonym,
 )
 from apps.recommender.models import RecommendationReport
+from apps.recommender.forms import SymptomIntakeForm
 from apps.recommender.services.gemini_recommender import (
     GeminiRecommendationResult,
     generate_recommendations,
@@ -123,6 +125,8 @@ class SymptomIntakeViewTests(TestCase):
             condition=SafetyAlert.ConditionChoices.DIABETES,
             severity=SafetyAlert.SeverityChoices.CAUTION,
             message="Contains Sharkara; monitor blood glucose.",
+            hinglish_title="Cheeni wali dava se savdhani",
+            hinglish_message="Isme Sharkara hai; blood sugar par nazar rakhein.",
         )
         cls.diabetes_alert.formulations.add(cls.avipattikar)
 
@@ -131,6 +135,8 @@ class SymptomIntakeViewTests(TestCase):
             condition=SafetyAlert.ConditionChoices.HYPERTENSION,
             severity=SafetyAlert.SeverityChoices.CONTRAINDICATED,
             message="Avoid prolonged licorice in high blood pressure.",
+            hinglish_title="High blood pressure mein Yashtimadhu se bachein",
+            hinglish_message="Yashtimadhu blood pressure badha sakta hai; ise lambe samay tak na lein.",
         )
         cls.htn_alert.herbs.add(cls.yashtimadhu)
 
@@ -146,6 +152,21 @@ class SymptomIntakeViewTests(TestCase):
         self.mock_generate_recommendations = patcher.start()
         self.addCleanup(patcher.stop)
 
+    def test_response_language_choices_come_from_translation_dictionary(self):
+        with patch.dict(TRANSLATIONS, {"fr": {"language_name": "Français"}}):
+            form = SymptomIntakeForm()
+
+        self.assertEqual(
+            list(form.fields["response_language"].choices),
+            [
+                ("en", "English"),
+                ("hi", "हिन्दी (देवनागरी)"),
+                ("hinglish", "Hinglish"),
+                ("fr", "Français"),
+            ],
+        )
+        self.assertEqual(set(TRANSLATIONS["en"]), set(TRANSLATIONS["hinglish"]))
+
     def test_home_page_renders_form_htmx_and_disclaimer(self):
         response = self.client.get(reverse("core:home"))
         self.assertEqual(response.status_code, 200)
@@ -157,12 +178,171 @@ class SymptomIntakeViewTests(TestCase):
         self.assertIn('name="symptoms"', content)
         self.assertIn('name="age"', content)
         self.assertIn('name="gender"', content)
+        self.assertIn('name="response_language"', content)
+        self.assertIn('<option value="en" selected>English</option>', content)
         for condition in ("diabetes", "hypertension", "pregnancy", "kidney_issue", "allergy"):
             self.assertIn(f'value="{condition}"', content)
         self.assertIn("Medical Disclaimer:", content)
         self.assertIn("not provide medical diagnosis or replace consultation", content)
         self.assertIn("Gemini is preparing suggestions", content)
 
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_selected_hindi_language_is_prompted_and_remembered(self, mock_extract):
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[self.hyperacidity],
+            matched_names=["Hyperacidity"],
+        )
+
+        response = self.client.post(
+            reverse("recommender:results"),
+            data={
+                "symptoms": "acid reflux",
+                "response_language": "hi",
+                "conditions": ["diabetes"],
+            },
+            HTTP_HX_REQUEST="true",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session["response_language"], "hi")
+        self.assertEqual(
+            self.mock_generate_recommendations.call_args.kwargs["response_language"],
+            "hi",
+        )
+        content = response.content.decode("utf-8")
+        self.assertIn("संक्षिप्त उत्तर", content)
+        self.assertIn("डॉक्टर से मिलें यदि:", content)
+        self.assertIn("डेटाबेस की सुरक्षा सूचना (मूल पाठ):", content)
+
+        home_response = self.client.get(reverse("core:home"))
+        home_content = home_response.content.decode("utf-8")
+        self.assertIn('<html lang="hi">', home_content)
+        self.assertIn('<option value="hi" selected>हिन्दी (देवनागरी)</option>', home_content)
+        self.assertIn("शैक्षिक और चिकित्सा अस्वीकरण", home_content)
+        self.assertIn("Noto+Sans+Devanagari", home_content)
+
+    @override_settings(DEBUG=False)
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_selected_hinglish_language_is_rendered_and_remembered(self, mock_extract):
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[self.hyperacidity],
+            matched_names=["Hyperacidity"],
+            used_gemini=True,
+            model_name="private-symptom-model",
+        )
+        self.mock_generate_recommendations.return_value = GeminiRecommendationResult(
+            recommendations={
+                "summary": "Aapko acidity ho rahi hai.",
+                "herbs": [],
+                "formulations": [
+                    {
+                        "name_sanskrit": "Avipattikar Churna",
+                        "name_english": "Avipattikar Powder",
+                        "why": "Yeh pet ki jalan mein madad kar sakta hai.",
+                    }
+                ],
+                "general_advice": "Paani piyen aur aaram karein.",
+                "see_doctor_if": "Takleef badhe ya theek na ho to doctor se milen.",
+            },
+            model_name="private-recommendation-model",
+        )
+
+        response = self.client.post(
+            reverse("recommender:results"),
+            data={
+                "symptoms": "acidity",
+                "response_language": "hinglish",
+                "conditions": ["diabetes"],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session["response_language"], "hinglish")
+        self.assertEqual(
+            self.mock_generate_recommendations.call_args.kwargs["response_language"],
+            "hinglish",
+        )
+        content = response.content.decode("utf-8")
+        self.assertIn('<html lang="hinglish">', content)
+        self.assertIn("Chhota Jawab", content)
+        self.assertIn("Top sujhav", content)
+        self.assertIn("Doctor ko kab dikhayein:", content)
+        self.assertIn("Isme Sharkara hai; blood sugar par nazar rakhein.", content)
+        self.assertIn("Zaroori suchna", content)
+        self.assertIn("AI se bana, verify nahi kiya gaya", content)
+        self.assertNotIn("Sujhav model", content)
+        self.assertNotIn("Lakshan model", content)
+        self.assertNotIn("private-recommendation-model", content)
+        self.assertNotIn("private-symptom-model", content)
+
+        home_response = self.client.get(reverse("core:home"))
+        home_content = home_response.content.decode("utf-8")
+        self.assertIn('<option value="hinglish" selected>Hinglish</option>', home_content)
+        self.assertIn("AyuMatch paramparik Ayurvedic granthon par aadharit sirf jaankari deta hai", home_content)
+
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_ai_results_render_with_missing_null_and_unmatched_recommendations(self, mock_extract):
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[self.hyperacidity],
+            matched_names=["Hyperacidity"],
+        )
+        self.mock_generate_recommendations.return_value = GeminiRecommendationResult(
+            recommendations={
+                "summary": "Safe summary despite incomplete recommendation data.",
+                "herbs": [
+                    None,
+                    {
+                        "name_english": "Unknown herb",
+                        "name_sanskrit": None,
+                        "why": None,
+                        "cautions": None,
+                        "reference": None,
+                    },
+                    {"name_sanskrit": "Unmatched Sanskrit name"},
+                ],
+                "formulations": [None, {}],
+            },
+            model_name="gemini-test",
+        )
+
+        response = self.client.post(
+            reverse("recommender:results"),
+            data={"symptoms": "acid reflux"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8")
+        self.assertIn("Safe summary despite incomplete recommendation data.", content)
+        self.assertIn("Unknown herb", content)
+        self.assertIn("Name not provided", content)
+
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_hindi_ai_results_render_with_empty_recommendation_lists(self, mock_extract):
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[self.hyperacidity],
+            matched_names=["Hyperacidity"],
+        )
+        self.mock_generate_recommendations.return_value = GeminiRecommendationResult(
+            recommendations={
+                "summary": "आपकी जानकारी के आधार पर यह एक सरल सुझाव है।",
+                "herbs": [],
+                "formulations": [],
+            },
+            model_name="gemini-test",
+        )
+
+        response = self.client.post(
+            reverse("recommender:results"),
+            data={"symptoms": "bukhar aur sir dard", "response_language": "hi"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "आपकी जानकारी के आधार पर यह एक सरल सुझाव है।",
+            response.content.decode("utf-8"),
+        )
+
+    @override_settings(DEBUG=True)
     @patch("apps.recommender.views.extract_symptoms")
     def test_results_endpoint_htmx_post_returns_recommendations_properties_and_alerts(self, mock_extract):
         self.mock_generate_recommendations.return_value = GeminiRecommendationResult(
@@ -202,10 +382,10 @@ class SymptomIntakeViewTests(TestCase):
         self.assertNotIn("3-6 g churna", content)
         self.assertNotIn("Anupana (Vehicle)", content)
         self.assertNotIn("Lukewarm water", content)
-        self.assertIn("AI unavailable, showing database results", content)
-        self.assertIn("Google servers busy, please retry in a minute", content)
+        self.assertIn("AI suggestions are unavailable; showing database matches.", content)
+        self.assertNotIn("Google servers busy, please retry in a minute", content)
         self.assertIn(
-            "Symptom matching completed with Gemini model: gemini-3.5-flash-lite",
+            "Symptom model: gemini-3.5-flash-lite",
             content,
         )
         self.assertNotIn("— model: gemini-3.5-flash-lite", content)
@@ -218,6 +398,7 @@ class SymptomIntakeViewTests(TestCase):
         self.assertIn(self.avipattikar, report.recommended_formulations.all())
         self.assertIn(self.amalaki, report.recommended_herbs.all())
 
+    @override_settings(DEBUG=True)
     @patch("apps.recommender.views.extract_symptoms")
     def test_ai_recommendations_render_verified_database_properties_and_are_saved(self, mock_extract):
         mock_extract.return_value = SymptomExtractionResult(
@@ -271,16 +452,21 @@ class SymptomIntakeViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
         self.assertNotIn("<html", content)
-        self.assertIn("AI-generated from classical-text knowledge", content)
+        self.assertIn("AI-generated, not verified", content)
+        self.assertEqual(content.count("AI-generated, not verified"), 1)
+        self.assertIn("Short Answer", content)
+        self.assertIn("Top suggestions", content)
         self.assertIn(
-            "Gemini recommendations generated by: gemini-3.1-flash-lite",
+            "Recommendation model: gemini-3.1-flash-lite",
             content,
         )
         self.assertIn(
-            "Symptom matching completed with Gemini model: gemini-3.5-flash-lite",
+            "Symptom model: gemini-3.5-flash-lite",
             content,
         )
-        self.assertIn("Verified in database", content)
+        self.assertIn("Reported:", content)
+        self.assertIn("<summary>More details</summary>", content)
+        self.assertNotIn("<details open", content)
         self.assertIn("Amalaki", content)
         self.assertIn("Indian Gooseberry", content)
         self.assertIn("Madhura", content)
@@ -289,7 +475,7 @@ class SymptomIntakeViewTests(TestCase):
         self.assertIn("Check for individual allergies.", content)
         self.assertIn("Contains Sharkara; monitor blood glucose.", content)
         self.assertIn("A formulation explanation.", content)
-        self.assertIn("See a doctor immediately", content)
+        self.assertIn("See a doctor if:", content)
 
         report = RecommendationReport.objects.first()
         self.assertIsNotNone(report)
@@ -351,6 +537,7 @@ class SymptomIntakeViewTests(TestCase):
             )
         )
 
+    @override_settings(DEBUG=False)
     @patch("apps.recommender.views.extract_symptoms")
     def test_results_endpoint_non_htmx_post_renders_full_page_with_fallback_badge(self, mock_extract):
         mock_extract.return_value = SymptomExtractionResult(
@@ -358,6 +545,7 @@ class SymptomIntakeViewTests(TestCase):
             matched_names=["Cough"],
             used_gemini=False,
             fallback_reason="missing_api_key",
+            model_name="must-not-be-shown",
         )
 
         response = self.client.post(
@@ -376,6 +564,7 @@ class SymptomIntakeViewTests(TestCase):
         self.assertIn("Yashtimadhu", content)
         self.assertIn("Not specified", content)
         self.assertIn("None selected", content)
+        self.assertNotIn("must-not-be-shown", content)
 
     @patch("apps.recommender.views.extract_symptoms")
     def test_results_endpoint_renders_empty_match_message(self, mock_extract):
@@ -402,6 +591,17 @@ class SymptomIntakeViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("Please check your input", response.content.decode("utf-8"))
+
+        hinglish_response = self.client.post(
+            reverse("recommender:results"),
+            data={"symptoms": "   ", "response_language": "hinglish"},
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertEqual(hinglish_response.status_code, 200)
+        self.assertIn(
+            "Yeh field zaroori hai.",
+            hinglish_response.content.decode("utf-8"),
+        )
 
     def test_results_endpoint_get_redirects_home(self):
         response = self.client.get(reverse("recommender:results"))
@@ -457,6 +657,58 @@ class GeminiRecommendationServiceTests(TestCase):
         self.assertIn("do not give dosages", system_instruction)
         self.assertIn("pregnancy", system_instruction)
         self.assertIn("blood in stool", system_instruction)
+        self.assertIn("simple, easy-to-understand english", system_instruction)
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    @patch("apps.core.services.gemini_client.genai.Client")
+    def test_hindi_response_language_is_added_to_prompt_without_changing_json(self, mock_client):
+        mock_client.return_value.models.generate_content.return_value = Mock(
+            text='{"summary":"सारांश","herbs":[],"formulations":[]}'
+        )
+
+        result = generate_recommendations(
+            "bukhar aur sir dard",
+            age=None,
+            gender="",
+            conditions=[],
+            response_language="hi",
+        )
+
+        self.assertTrue(result.used_gemini)
+        config = mock_client.return_value.models.generate_content.call_args.kwargs["config"]
+        system_instruction = config.system_instruction
+        self.assertIn("simple, easy Hindi", system_instruction)
+        self.assertIn("Devanagari script", system_instruction)
+        self.assertIn("summary, why, cautions, general_advice, and see_doctor_if", system_instruction)
+        self.assertIn("Keep all JSON keys exactly as specified", system_instruction)
+        self.assertEqual(config.response_mime_type, "application/json")
+        self.assertIsNone(config.response_schema)
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    @patch("apps.core.services.gemini_client.genai.Client")
+    def test_hinglish_response_language_is_added_to_prompt(self, mock_client):
+        mock_client.return_value.models.generate_content.return_value = Mock(
+            text='{"summary":"Aapko bukhar hai","herbs":[],"formulations":[]}'
+        )
+
+        result = generate_recommendations(
+            "bukhar aur sir dard",
+            age=None,
+            gender="",
+            conditions=[],
+            response_language="hinglish",
+        )
+
+        self.assertTrue(result.used_gemini)
+        config = mock_client.return_value.models.generate_content.call_args.kwargs["config"]
+        system_instruction = config.system_instruction
+        self.assertIn("simple Hinglish", system_instruction)
+        self.assertIn("easy everyday Hindi written in Roman letters", system_instruction)
+        self.assertIn("Address the user directly as 'Aap'", system_instruction)
+        self.assertIn("Aapko do din se bukhar aur sir dard hai", system_instruction)
+        self.assertIn("Keep all JSON keys exactly as specified", system_instruction)
+        self.assertEqual(config.response_mime_type, "application/json")
+        self.assertIsNone(config.response_schema)
 
     @override_settings(GEMINI_API_KEY="")
     @patch("apps.core.services.gemini_client.genai.Client")

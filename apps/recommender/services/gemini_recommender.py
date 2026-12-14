@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from django.conf import settings
 from google.genai import types
 
+from apps.core.i18n import get_label
 from apps.core.services.gemini_client import (
     DEFAULT_REQUEST_TIMEOUT_MS,
     call_gemini_with_fallback,
@@ -50,7 +51,6 @@ _SYSTEM_INSTRUCTION = (
     "see_doctor_if: string}. Each herbs/formulations array item must have string fields "
     "name_sanskrit, name_english, rasa, guna, virya, vipaka, why, reference, cautions."
 )
-
 
 @dataclass(frozen=True)
 class GeminiRecommendationResult:
@@ -135,6 +135,7 @@ def generate_recommendations(
     gender: str,
     conditions: list[str],
     timeout_ms: int = DEFAULT_TIMEOUT_MS,
+    response_language: str = "en",
 ) -> GeminiRecommendationResult:
     """Request and validate structured suggestions; caller owns database fallback."""
     model_name = get_gemini_model()
@@ -152,6 +153,10 @@ def generate_recommendations(
         "gender": gender or "not specified",
         "conditions": conditions,
     }
+    response_language_instruction = get_label(
+        "model_response_instruction",
+        response_language,
+    )
 
     try:
         gemini_result = call_gemini_with_fallback(
@@ -162,7 +167,7 @@ def generate_recommendations(
                 f"{json.dumps(patient_context, ensure_ascii=False)}"
             ),
             config=types.GenerateContentConfig(
-                system_instruction=_SYSTEM_INSTRUCTION,
+                system_instruction=f"{_SYSTEM_INSTRUCTION} {response_language_instruction}",
                 response_mime_type="application/json",
             ),
             response_validator=lambda response: _clean_response(response.text or ""),

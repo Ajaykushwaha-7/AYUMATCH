@@ -75,7 +75,11 @@ def enrich_ai_recommendations(
     )
 
     def find_match(names: list[str], items: list[Herb] | list[Formulation], *, is_herb: bool):
-        wanted = {_normalize_item_name(name) for name in names if name.strip()}
+        wanted = {
+            _normalize_item_name(name)
+            for name in names
+            if isinstance(name, str) and name.strip()
+        }
         for item in items:
             item_names = [item.name_english, item.name_sanskrit]
             if is_herb:
@@ -83,7 +87,9 @@ def enrich_ai_recommendations(
             if isinstance(item.synonyms, list):
                 item_names.extend(alias for alias in item.synonyms if isinstance(alias, str))
             if wanted.intersection(
-                _normalize_item_name(name) for name in item_names if name.strip()
+                _normalize_item_name(name)
+                for name in item_names
+                if isinstance(name, str) and name.strip()
             ):
                 return item
         return None
@@ -96,9 +102,16 @@ def enrich_ai_recommendations(
     ) -> tuple[list[dict], list]:
         cards = []
         matched_items = []
-        for recommendation in recommendations[recommendations_key]:
+        recommendations_for_type = recommendations.get(recommendations_key)
+        if not isinstance(recommendations_for_type, list):
+            recommendations_for_type = []
+        for recommendation in recommendations_for_type:
+            if not isinstance(recommendation, dict):
+                continue
+            sanskrit_name = recommendation.get("name_sanskrit")
+            english_name = recommendation.get("name_english")
             matched = find_match(
-                [recommendation["name_sanskrit"], recommendation["name_english"]],
+                [sanskrit_name, english_name],
                 items,
                 is_herb=is_herb,
             )
@@ -142,9 +155,13 @@ def enrich_ai_recommendations(
                     "cautions": [
                         {
                             "title": alert.title,
+                            "hinglish_title": alert.hinglish_title,
                             "condition": alert.get_condition_display(),
+                            "condition_code": alert.condition,
                             "severity": alert.get_severity_display(),
+                            "severity_code": alert.severity,
                             "message": alert.message,
+                            "hinglish_message": alert.hinglish_message,
                         }
                         for alert in applicable_alerts
                     ],

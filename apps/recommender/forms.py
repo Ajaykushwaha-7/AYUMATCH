@@ -2,6 +2,7 @@
 
 from django import forms
 
+from apps.core.i18n import TRANSLATIONS, get_label, get_labels
 from apps.materia_medica.models import SafetyAlert
 from apps.recommender.models import RecommendationReport
 
@@ -9,6 +10,16 @@ from apps.recommender.models import RecommendationReport
 class SymptomIntakeForm(forms.Form):
     """Capture user symptoms along with optional age, gender, and existing conditions."""
 
+    response_language = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("en", "English"),
+            ("hi", "Hindi (Devanagari)"),
+            ("hinglish", "Hinglish"),
+        ],
+        initial="en",
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
     symptoms = forms.CharField(
         label="Describe Your Symptoms",
         max_length=1500,
@@ -53,8 +64,31 @@ class SymptomIntakeForm(forms.Form):
         help_text="Select any applicable conditions so safety alerts can be checked.",
     )
 
+    def __init__(self, *args, language: str = "en", **kwargs):
+        super().__init__(*args, **kwargs)
+        self.language = language
+        labels = get_labels(language)
+        self.fields["response_language"].label = labels["response_language"]
+        self.fields["symptoms"].error_messages["required"] = get_label(
+            "field_required",
+            language,
+        )
+        self.fields["response_language"].choices = [
+            (code, get_labels(code)["language_name"])
+            for code in TRANSLATIONS
+        ]
+
+    def clean_response_language(self) -> str:
+        return (
+            self.cleaned_data.get("response_language")
+            or self.initial.get("response_language")
+            or "en"
+        )
+
     def clean_symptoms(self) -> str:
         value = self.cleaned_data.get("symptoms", "").strip()
         if not value:
-            raise forms.ValidationError("Please enter at least one symptom description.")
+            raise forms.ValidationError(
+                get_label("symptoms_required", self.language)
+            )
         return value

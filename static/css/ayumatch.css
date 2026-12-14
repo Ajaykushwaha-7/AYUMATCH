@@ -1119,6 +1119,185 @@ textarea.form-control {
     }
 }
 
+/* Concise, mobile-friendly recommendation results */
+.short-answer-card {
+    margin: 0.75rem 0;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border-sage);
+    border-left: 4px solid var(--green-primary);
+    border-radius: var(--radius-md);
+    background: var(--bg-sage-soft);
+}
+
+.short-answer-card h3 {
+    margin: 0;
+    color: var(--green-deep);
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.1rem;
+}
+
+.short-answer-summary {
+    display: -webkit-box;
+    margin: 0.4rem 0 0.7rem;
+    overflow: hidden;
+    color: var(--ink-secondary);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.top-suggestions {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.top-suggestions > strong {
+    padding-top: 0.2rem;
+    color: var(--green-deep);
+    font-size: 0.86rem;
+}
+
+.top-suggestion-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.top-suggestion-chip {
+    max-width: 100%;
+    padding: 0.2rem 0.6rem;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--border-sage);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--green-deep);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.short-answer-doctor {
+    margin: 0.8rem 0 0;
+    padding: 0.55rem 0.7rem;
+    border-left: 4px solid var(--danger-text);
+    border-radius: var(--radius-sm);
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    font-size: 0.9rem;
+}
+
+.reported-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.45rem;
+    margin: 0.65rem 0;
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.reported-inline strong {
+    color: var(--ink-secondary);
+}
+
+.ai-debug-note {
+    margin: 0 0 0.5rem;
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+}
+
+.suggestion-section-heading {
+    margin: 0 0 0.6rem;
+    color: var(--green-deep);
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.15rem;
+}
+
+.ai-suggestion-card {
+    padding: 1rem;
+}
+
+.ai-rec-english {
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.ai-why-line {
+    margin: 0.55rem 0 0;
+    overflow: hidden;
+    color: var(--ink-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ai-safety-line {
+    margin: 0.65rem 0 0;
+    padding: 0.5rem 0.65rem;
+    border-left: 3px solid #b76b15;
+    border-radius: var(--radius-sm);
+    background: #fff7e6;
+    color: #5d3710;
+    font-size: 0.84rem;
+}
+
+.ai-more-details {
+    margin-top: 0.65rem;
+    border-top: 1px solid var(--border-soft);
+    color: var(--ink-secondary);
+}
+
+.ai-more-details summary {
+    padding-top: 0.6rem;
+    color: var(--green-deep);
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.ai-detail-list {
+    display: grid;
+    grid-template-columns: minmax(5rem, auto) 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0.65rem 0;
+    font-size: 0.84rem;
+}
+
+.ai-detail-list dt {
+    font-weight: 700;
+}
+
+.ai-detail-list dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.ai-reference-details {
+    font-size: 0.84rem;
+}
+
+.ai-reference-details p {
+    margin: 0.25rem 0;
+}
+
+html[lang="hi"] body {
+    font-family: "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+}
+
+html[lang="hi"] .card-heading,
+html[lang="hi"] .short-answer-card h3,
+html[lang="hi"] .suggestion-section-heading,
+html[lang="hi"] .ai-rec-title {
+    font-family: inherit;
+}
+
+.database-alert-label {
+    display: block;
+    color: var(--ink-secondary);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
 /* Footer */
 .site-footer {
     background-color: var(--bg-sand);
@@ -1182,6 +1361,22 @@ textarea.form-control {
 
     .form-row-two {
         grid-template-columns: 1fr;
+    }
+
+    .results-card {
+        padding: 1rem;
+    }
+
+    .short-answer-card {
+        padding: 0.85rem;
+    }
+
+    .ai-why-line {
+        display: -webkit-box;
+        overflow: hidden;
+        white-space: normal;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
 
     .form-actions {

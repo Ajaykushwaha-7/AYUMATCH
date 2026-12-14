@@ -348,6 +348,8 @@ class Command(BaseCommand):
                     "max_age": item.get("max_age"),
                     "gender_restriction": item.get("gender_restriction", ""),
                     "message": item["message"],
+                    "hinglish_title": item.get("hinglish_title", ""),
+                    "hinglish_message": item.get("hinglish_message", ""),
                 },
             )
             if created:

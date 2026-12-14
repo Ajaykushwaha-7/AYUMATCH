@@ -377,6 +377,7 @@ class SafetyAlert(models.Model):
         OTHER = "other", "Other"
 
     title = models.CharField(max_length=150)
+    hinglish_title = models.CharField(max_length=200, blank=True)
     condition = models.CharField(
         max_length=50,
         choices=ConditionChoices.choices,
@@ -404,6 +405,7 @@ class SafetyAlert(models.Model):
         help_text="Optional gender filter for this alert.",
     )
     message = models.TextField()
+    hinglish_message = models.TextField(blank=True)
     herbs = models.ManyToManyField(
         Herb,
         related_name="safety_alerts",

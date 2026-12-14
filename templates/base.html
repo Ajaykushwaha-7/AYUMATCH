@@ -1,11 +1,16 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ response_language|default:'en' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}AyuMatch — Classical Ayurvedic Decision Support{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/ayumatch.css' %}">
+    {% if response_language == "hi" %}
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link id="noto-sans-devanagari" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% endif %}
     <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
     {% block extra_head %}{% endblock %}
 </head>
@@ -43,9 +48,15 @@
         <footer class="site-footer" role="contentinfo">
             <div class="container">
                 <div class="disclaimer-box">
-                    <strong class="disclaimer-label">Educational &amp; Medical Disclaimer</strong>
-                    <p class="disclaimer-text">
-                        {{ medical_disclaimer|default:"This tool is for educational reference only and is not a substitute for professional medical advice, diagnosis, or treatment." }}
+                    <strong
+                        id="medical-disclaimer-heading"
+                        class="disclaimer-label"
+                    >{{ ui.disclaimer_heading }}</strong>
+                    <p
+                        id="medical-disclaimer-text"
+                        class="disclaimer-text"
+                    >
+                        {{ ui.medical_disclaimer }}
                     </p>
                 </div>
                 <p class="footer-meta">
@@ -55,5 +66,46 @@
         </footer>
     </div>
     {% block extra_scripts %}{% endblock %}
+    {{ ui_translations|json_script:"ui-translations" }}
+    <script>
+        (function () {
+            var translationsElement = document.getElementById("ui-translations");
+            var translations = translationsElement
+                ? JSON.parse(translationsElement.textContent)
+                : {};
+
+            function applyResponseLanguage(language) {
+                var labels = translations[language];
+                if (!labels) return;
+                document.documentElement.lang = language;
+
+                var heading = document.getElementById("medical-disclaimer-heading");
+                var disclaimer = document.getElementById("medical-disclaimer-text");
+                if (heading) heading.textContent = labels.disclaimer_heading;
+                if (disclaimer) disclaimer.textContent = labels.medical_disclaimer;
+
+                if (language === "hi" && !document.getElementById("noto-sans-devanagari")) {
+                    var font = document.createElement("link");
+                    font.id = "noto-sans-devanagari";
+                    font.rel = "stylesheet";
+                    font.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap";
+                    document.head.appendChild(font);
+                }
+            }
+
+            document.body.addEventListener("change", function (event) {
+                if (event.target.name === "response_language") {
+                    applyResponseLanguage(event.target.value);
+                }
+            });
+
+            document.body.addEventListener("htmx:afterSwap", function (event) {
+                var languageMarker = event.detail.target.querySelector("[data-response-language]");
+                if (languageMarker) {
+                    applyResponseLanguage(languageMarker.dataset.responseLanguage);
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

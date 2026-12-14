@@ -1,12 +1,14 @@
 [
   {
     "title": "Sweetened or jaggery-fermented base caution in Diabetes",
+    "hinglish_title": "Diabetes mein cheeni ya gud wale base se savdhani",
     "condition": "diabetes",
     "severity": "caution",
     "min_age": null,
     "max_age": null,
     "gender_restriction": "",
     "message": "Contains Sharkara (sugar), jaggery (Guda), or honey in a fermented/confection base. Monitor blood glucose closely or consult an Ayurvedic physician before use in diabetes.",
+    "hinglish_message": "Isme Sharkara (cheeni), gud, ya shahad ho sakta hai. Diabetes mein ise lene se pehle blood sugar par nazar rakhein aur Ayurvedic doctor se salah lein.",
     "herbs": [],
     "formulations": [
       "avipattikar-churna",
@@ -18,12 +20,14 @@
   },
   {
     "title": "Additive blood-glucose lowering caution",
+    "hinglish_title": "Diabetes ki dawa ke saath blood sugar zyada kam hone ki savdhani",
     "condition": "diabetes",
     "severity": "info",
     "min_age": null,
     "max_age": null,
     "gender_restriction": "",
     "message": "Herbs such as Guduchi, Haridra, and Amalaki may enhance the glucose-lowering effect of prescription anti-diabetic medications. Monitor blood sugar to avoid hypoglycemia.",
+    "hinglish_message": "Guduchi, Haridra, aur Amalaki jaise herbs diabetes ki dawa ke saath blood sugar ko zyada kam kar sakte hain. Blood sugar check karein aur low sugar ke lakshanon par dhyan dein.",
     "herbs": [
       "guduchi",
       "haridra",
@@ -36,12 +40,14 @@
   },
   {
     "title": "Licorice glycyrrhizin contraindication in Hypertension",
+    "hinglish_title": "High blood pressure mein Yashtimadhu se bachne ki chetavani",
     "condition": "hypertension",
     "severity": "contraindicated",
     "min_age": null,
     "max_age": null,
     "gender_restriction": "",
     "message": "Yashtimadhu (licorice) can cause sodium/water retention and potassium depletion, elevating blood pressure. Avoid prolonged or therapeutic use in hypertension.",
+    "hinglish_message": "Yashtimadhu (licorice) se sharir mein namak aur paani ruk sakta hai aur potassium kam ho sakta hai. Isse blood pressure badh sakta hai; high blood pressure mein ise lambe samay tak ya ilaaj ke liye na lein.",
     "herbs": [
       "yashtimadhu"
     ],
@@ -51,12 +57,14 @@
   },
   {
     "title": "Heating and stimulating herb caution in Hypertension",
+    "hinglish_title": "High blood pressure mein garam asar wali jadi-bootiyon se savdhani",
     "condition": "hypertension",
     "severity": "caution",
     "min_age": null,
     "max_age": null,
     "gender_restriction": "",
     "message": "Ushna-virya pungent herbs and warming tonics may aggravate Pitta or elevate blood pressure in sensitive hypertensive individuals. Use only under clinical monitoring.",
+    "hinglish_message": "Ushna-virya wali teekhi herbs aur garam tonics kuch logon mein Pitta ya blood pressure badha sakte hain. Inka istemal sirf doctor ki nigrani mein karein.",
     "herbs": [
       "shunthi",
       "maricha",
@@ -70,12 +78,14 @@
   },
   {
     "title": "Purgative, Guggulu, and fermented Arishta contraindication in Pregnancy",
+    "hinglish_title": "Pregnancy mein tez pet saaf karne wali jadi-bootiyon, Guggulu aur Arishta se bachein",
     "condition": "pregnancy",
     "severity": "contraindicated",
     "min_age": null,
     "max_age": null,
     "gender_restriction": "female",
     "message": "Strong Anulomana/purgative herbs (such as Haritaki/Triphala), Guggulu resins, and self-fermented Asava/Arishta liquids containing trace alcohol are traditionally contraindicated during pregnancy.",
+    "hinglish_message": "Haritaki ya Triphala jaise tez pet saaf karne wale herbs, Guggulu, aur khud se bane Asava/Arishta mein thodi alcohol ho sakti hai. Paramparik salah ke mutabik pregnancy mein inka istemal na karein.",
     "herbs": [
       "haritaki",
       "bibhitaki",
@@ -93,12 +103,14 @@
   },
   {
     "title": "Therapeutic-dose Ushna herb caution in Pregnancy",
+    "hinglish_title": "Pregnancy mein garam asar wali herbs ki zyada matra se savdhani",
     "condition": "pregnancy",
     "severity": "caution",
     "min_age": null,
     "max_age": null,
     "gender_restriction": "female",
     "message": "Concentrated therapeutic doses of warming spices, adaptogens, and licorice should only be used during pregnancy under direct guidance of a qualified physician.",
+    "hinglish_message": "Garam masale, adaptogens, ya licorice ki zyada matra pregnancy mein sirf yogya doctor ki seedhi salah par lein.",
     "herbs": [
       "ashwagandha",
       "pippali",
@@ -113,12 +125,14 @@
   },
   {
     "title": "Electrolyte and renal load caution in Kidney Issue",
+    "hinglish_title": "Kidney ki problem mein minerals aur potassium badalne wali herbs se savdhani",
     "condition": "kidney_issue",
     "severity": "caution",
     "min_age": null,
     "max_age": null,
     "gender_restriction": "",
     "message": "Patients with impaired renal function should use mineral-rich, resinous, or potassium-altering herbs cautiously under nephrologist/physician supervision.",
+    "hinglish_message": "Kidney ki kamzor kaam karne ki sthiti mein minerals ya potassium par asar karne wali herbs sirf kidney specialist ya doctor ki nigrani mein lein.",
     "herbs": [
       "yashtimadhu",
       "guggulu"
@@ -130,12 +144,14 @@
   },
   {
     "title": "Botanical and pungent spice sensitivity alert",
+    "hinglish_title": "Jadi-booti ya teekhe masalon se allergy ki chetavani",
     "condition": "allergy",
     "severity": "info",
     "min_age": null,
     "max_age": null,
     "gender_restriction": "",
     "message": "Discontinue immediately if hives, itching, mucosal irritation, or gastric burning occurs. Individuals with known plant, resin, or spice allergies should test tolerance cautiously.",
+    "hinglish_message": "Agar daane, khujli, muh ya gale mein jalan, ya pet mein jalan ho to iska istemal turant band karein. Jinhe paudhon, resin, ya masalon se allergy hai, woh bahut savdhani rakhein.",
     "herbs": [
       "shunthi",
       "maricha",
