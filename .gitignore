@@ -3,6 +3,8 @@ __pycache__/
 *.py[cod]
 *$py.class
 db.sqlite3
+db_sqlite3.backup
+data.json
 .env
 .DS_Store
 *.log
