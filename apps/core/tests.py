@@ -605,3 +605,51 @@ class AccountViewTests(TestCase):
         )
         hindi_response = self.client.get(reverse("core:home"))
         self.assertContains(hindi_response, "डैशबोर्ड")
+        self.assertContains(hindi_response, "प्रशासन")
+        self.assertContains(hindi_response, 'aria-label="मेनू"')
+
+    def test_navbar_dropdowns_and_privacy_placement(self):
+        privacy_url = reverse("core:privacy")
+
+        # Guest sees Login and Register, no user/admin dropdowns, Privacy in footer only.
+        guest_response = self.client.get(reverse("core:home"))
+        guest_html = guest_response.content.decode("utf-8")
+        self.assertNotIn('data-dropdown="admin"', guest_html)
+        self.assertNotIn('data-dropdown="user"', guest_html)
+        self.assertIn(reverse("core:login"), guest_html)
+        self.assertIn(reverse("core:register"), guest_html)
+
+        nav_start = guest_html.index("<header class=\"site-header\">")
+        nav_end = guest_html.index("</header>")
+        footer_start = guest_html.index("<footer class=\"site-footer\"")
+        header_html = guest_html[nav_start:nav_end]
+        footer_html = guest_html[footer_start:]
+        self.assertNotIn(privacy_url, header_html)
+        self.assertIn(privacy_url, footer_html)
+
+        # Normal authenticated user sees user dropdown, does NOT see Admin dropdown.
+        normal_user = get_user_model().objects.create_user(
+            username="plain-user",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        self.client.force_login(normal_user)
+        user_html = self.client.get(reverse("core:home")).content.decode("utf-8")
+        self.assertNotIn('data-dropdown="admin"', user_html)
+        self.assertIn('data-dropdown="user"', user_html)
+        self.assertIn("plain-user", user_html)
+        self.assertIn(reverse("core:history"), user_html)
+        self.assertIn(reverse("core:logout"), user_html)
+
+        # Staff user sees Admin dropdown containing Dashboard and Knowledge Admin.
+        staff_user = get_user_model().objects.create_user(
+            username="staff-admin",
+            password="Strong-Unique-Passphrase-742!",
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
+        staff_html = self.client.get(reverse("core:home")).content.decode("utf-8")
+        self.assertIn('data-dropdown="admin"', staff_html)
+        self.assertIn("admin-menu-panel", staff_html)
+        self.assertIn(reverse("recommender:analytics_dashboard"), staff_html)
+        self.assertIn("/admin/", staff_html)
+        self.assertIn('data-dropdown="user"', staff_html)
