@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — {{ formulation.name_sanskrit }} ({{ formulation.name_english }}){% endblock %}
+
+{% block content %}
+<div class="detail-back-row">
+    <a
+        href="{% url 'materia_medica:search' %}{% if back_query %}?q={{ back_query|urlencode }}{% endif %}"
+        class="btn-secondary"
+    >&larr; {{ ui.back_to_search }}</a>
+</div>
+
+<article class="card detail-card" aria-labelledby="formulation-detail-heading">
+    <header class="detail-header">
+        <div>
+            <span class="hero-eyebrow">{{ ui.search_formulations_group }}</span>
+            <h1 id="formulation-detail-heading" class="hero-title detail-title">
+                {{ formulation.name_sanskrit }}
+                <span class="rec-subtitle">({{ formulation.name_english }})</span>
+            </h1>
+            <div class="rec-badges-row">
+                <span class="type-chip">
+                    <strong>{{ ui.formulation_type_label }}:</strong> {{ formulation.get_formulation_type_display }}
+                </span>
+            </div>
+        </div>
+    </header>
+
+    {% if formulation.description %}
+        <p class="detail-description">{{ formulation.description }}</p>
+    {% endif %}
+
+    {% if ingredients %}
+        <section class="detail-section" aria-label="{{ ui.ingredients_label }}">
+            <h2 class="matched-subheading">{{ ui.ingredients_label }}</h2>
+            <div class="ingredient-detail-grid">
+                {% for ing in ingredients %}
+                    <div class="ingredient-detail-card">
+                        <div class="ingredient-detail-head">
+                            {% if ing.herb.is_active %}
+                                <a
+                                    href="{% url 'materia_medica:herb_detail' ing.herb.pk %}{% if back_query %}?q={{ back_query|urlencode }}{% endif %}"
+                                    class="search-entity-link"
+                                >{{ ing.herb.name_sanskrit }} ({{ ing.herb.name_english }})</a>
+                            {% else %}
+                                <strong>{{ ing.herb.name_sanskrit }} ({{ ing.herb.name_english }})</strong>
+                            {% endif %}
+                            <span class="category-chip">{{ ing.get_role_display }}</span>
+                        </div>
+                        <div class="ingredient-detail-meta">
+                            {% if ing.part_used %}<span>{{ ui.part_used_label }}: {{ ing.part_used }}</span>{% endif %}
+                            {% if ing.quantity_or_ratio %}<span>{{ ui.ratio_label }}: {{ ing.quantity_or_ratio }}</span>{% endif %}
+                        </div>
+                        {% if ing.notes %}
+                            <p class="field-hint">{{ ing.notes }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% include "materia_medica/partials/_detail_shared.html" with properties=formulation.properties indications=indications safety_alerts=safety_alerts references=references %}
+</article>
+{% endblock %}

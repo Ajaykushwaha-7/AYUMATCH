@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — {{ herb.name_sanskrit }} ({{ herb.name_english }}){% endblock %}
+
+{% block content %}
+<div class="detail-back-row">
+    <a
+        href="{% url 'materia_medica:search' %}{% if back_query %}?q={{ back_query|urlencode }}{% endif %}"
+        class="btn-secondary"
+    >&larr; {{ ui.back_to_search }}</a>
+</div>
+
+<article class="card detail-card" aria-labelledby="herb-detail-heading">
+    <header class="detail-header">
+        <div>
+            <span class="hero-eyebrow">{{ ui.search_herbs_group }}</span>
+            <h1 id="herb-detail-heading" class="hero-title detail-title">
+                {{ herb.name_sanskrit }}
+                <span class="rec-subtitle">({{ herb.name_english }})</span>
+            </h1>
+            <div class="rec-badges-row">
+                {% if herb.botanical_name %}
+                    <span class="type-chip"><strong>{{ ui.botanical_name_label }}:</strong> <em>{{ herb.botanical_name }}</em></span>
+                {% endif %}
+                {% if herb.part_used %}
+                    <span class="type-chip"><strong>{{ ui.part_used_label }}:</strong> {{ herb.part_used }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% if herb.description %}
+        <p class="detail-description">{{ herb.description }}</p>
+    {% endif %}
+
+    {% include "materia_medica/partials/_detail_shared.html" with properties=herb.properties indications=indications safety_alerts=safety_alerts references=references %}
+</article>
+{% endblock %}

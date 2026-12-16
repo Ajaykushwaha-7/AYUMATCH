@@ -10,5 +10,6 @@ admin.site.index_title = "Ayurvedic Knowledge Base & Recommendation Admin"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("apps.core.urls")),
+    path("", include("apps.materia_medica.urls")),
     path("recommend/", include("apps.recommender.urls")),
 ]

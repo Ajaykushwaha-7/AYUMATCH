@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}AyuMatch — {{ ui.search_link }}{% endblock %}
+
+{% block content %}
+<section class="hero-intro">
+    <span class="hero-eyebrow">{{ ui.materia_medica }}</span>
+    <h1 class="hero-title">{{ ui.search_heading }}</h1>
+    <p class="hero-subtitle">{{ ui.search_subtitle }}</p>
+</section>
+
+<section class="card search-card" aria-labelledby="search-form-heading">
+    <h2 id="search-form-heading" class="sr-only">{{ ui.search_heading }}</h2>
+    <form
+        id="materia-search-form"
+        class="search-form"
+        method="get"
+        action="{% url 'materia_medica:search' %}"
+        hx-get="{% url 'materia_medica:search_results' %}"
+        hx-trigger="keyup changed delay:300ms from:#search-input, submit"
+        hx-target="#search-results"
+        hx-swap="innerHTML"
+        hx-indicator="#search-indicator"
+    >
+        <div class="search-input-row">
+            <label for="search-input" class="sr-only">{{ ui.search_label }}</label>
+            <input
+                id="search-input"
+                type="search"
+                name="q"
+                value="{{ query }}"
+                minlength="2"
+                maxlength="100"
+                class="form-control search-input"
+                placeholder="{{ ui.search_placeholder }}"
+                autocomplete="off"
+            >
+            <button type="submit" class="btn-primary search-submit-btn">{{ ui.search_button }}</button>
+        </div>
+
+        <div class="search-meta-row">
+            <div class="search-examples" aria-label="{{ ui.search_examples_label }}">
+                <span class="search-examples-label">{{ ui.search_examples_label }}</span>
+                {% for term in example_terms %}
+                    <button
+                        type="button"
+                        class="quick-symptom-chip search-example-chip"
+                        data-search-term="{{ term }}"
+                    >{{ term }}</button>
+                {% endfor %}
+            </div>
+            <span id="search-indicator" class="htmx-indicator" role="status" aria-live="polite">
+                <span class="spinner-dot" aria-hidden="true"></span>{{ ui.search_loading }}
+            </span>
+        </div>
+    </form>
+</section>
+
+<section id="search-results" class="results-region search-results-region" aria-live="polite">
+    {% if query %}
+        {% include "materia_medica/partials/search_results.html" %}
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (function () {
+        var searchForm = document.getElementById("materia-search-form");
+        var searchInput = document.getElementById("search-input");
+        if (!searchForm || !searchInput) return;
+
+        document.querySelectorAll(".search-example-chip").forEach(function (chip) {
+            chip.addEventListener("click", function () {
+                searchInput.value = chip.dataset.searchTerm || "";
+                searchInput.focus();
+                if (window.htmx) {
+                    window.htmx.trigger(searchForm, "submit");
+                } else {
+                    searchForm.submit();
+                }
+            });
+        });
+    })();
+</script>
+{% endblock %}

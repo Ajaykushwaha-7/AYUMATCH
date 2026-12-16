@@ -1,0 +1,74 @@
+<article class="rec-card search-result-card">
+    <div class="rec-card-header">
+        <div>
+            <h4 class="rec-title">
+                {{ item.name_sanskrit }}
+                <span class="rec-subtitle">({{ item.name_english }})</span>
+            </h4>
+            <div class="rec-badges-row">
+                {% if item_kind == "herb" %}
+                    {% if item.botanical_name %}
+                        <span class="botanical-name"><em>{{ item.botanical_name }}</em></span>
+                    {% endif %}
+                    {% if item.part_used %}
+                        <span class="type-chip">{{ item.part_used }}</span>
+                    {% endif %}
+                {% else %}
+                    <span class="type-chip">{{ item.get_formulation_type_display }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <a
+            href="{% url detail_url_name item.pk %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+            class="btn-secondary search-detail-link"
+        >{{ ui.view_details }}</a>
+    </div>
+
+    {% if item.description %}
+        <p class="search-card-desc">{{ item.description }}</p>
+    {% endif %}
+
+    {% if item.properties %}
+        <div class="ai-property-chips search-prop-chips">
+            <span><strong>{{ ui.rasa }}:</strong> {{ item.properties.rasa }}</span>
+            <span><strong>{{ ui.guna }}:</strong> {{ item.properties.guna }}</span>
+            <span><strong>{{ ui.virya }}:</strong> {{ item.properties.get_virya_display }}</span>
+            <span><strong>{{ ui.vipaka }}:</strong> {{ item.properties.get_vipaka_display }}</span>
+        </div>
+    {% endif %}
+
+    {% with indications=item.indications.all %}
+        {% if indications %}
+            <div class="search-indications-row">
+                <span class="search-row-label">{{ ui.indications_label }}:</span>
+                <div class="indication-match-list">
+                    {% for sym in indications %}
+                        <span class="indication-chip">{{ sym.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% with refs=item.references.all %}
+        {% if refs %}
+            <div class="ref-block search-ref-block">
+                <span class="ref-heading">{{ ui.references }}</span>
+                <ul class="ref-list">
+                    {% for ref in refs %}
+                        <li>
+                            <span>
+                                {{ ref.text_name }}{% if ref.section %} &mdash; {{ ref.section }}{% endif %}{% if ref.chapter %}, Ch. {{ ref.chapter }}{% endif %}{% if ref.verse %}, v. {{ ref.verse }}{% endif %}
+                            </span>
+                            {% if ref.verified %}
+                                <span class="ref-status ref-verified">{{ ui.verified }}</span>
+                            {% else %}
+                                <span class="ref-status ref-unverified">{{ ui.unverified }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endwith %}
+</article>

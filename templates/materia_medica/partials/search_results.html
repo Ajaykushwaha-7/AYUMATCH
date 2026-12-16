@@ -1,0 +1,132 @@
+{% if results.too_short %}
+    <div class="search-hint-box" role="status">
+        {{ ui.search_min_chars }}
+    </div>
+{% elif query and not results.has_results %}
+    <div class="empty-match-box" role="status">
+        {{ ui.search_no_results }}
+    </div>
+{% elif results.has_results %}
+    <div class="search-groups">
+        <section class="search-group" aria-labelledby="search-herbs-heading">
+            <div class="search-group-header">
+                <h3 id="search-herbs-heading" class="matched-subheading">
+                    {{ ui.search_herbs_group }} ({{ results.herbs_total }})
+                </h3>
+                {% if results.herbs_total > 20 %}
+                    <span class="type-chip">{{ ui.search_showing_top }}</span>
+                {% endif %}
+            </div>
+            {% if results.herbs %}
+                <div class="rec-stack">
+                    {% for herb in results.herbs %}
+                        {% include "materia_medica/partials/_search_card.html" with item=herb item_kind="herb" detail_url_name="materia_medica:herb_detail" query=query %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="search-group-empty">{{ ui.no_herbs_linked }}</p>
+            {% endif %}
+        </section>
+
+        <section class="search-group" aria-labelledby="search-formulations-heading">
+            <div class="search-group-header">
+                <h3 id="search-formulations-heading" class="matched-subheading">
+                    {{ ui.search_formulations_group }} ({{ results.formulations_total }})
+                </h3>
+                {% if results.formulations_total > 20 %}
+                    <span class="type-chip">{{ ui.search_showing_top }}</span>
+                {% endif %}
+            </div>
+            {% if results.formulations %}
+                <div class="rec-stack">
+                    {% for formulation in results.formulations %}
+                        {% include "materia_medica/partials/_search_card.html" with item=formulation item_kind="formulation" detail_url_name="materia_medica:formulation_detail" query=query %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="search-group-empty">{{ ui.no_formulations_linked }}</p>
+            {% endif %}
+        </section>
+
+        <section class="search-group" aria-labelledby="search-symptoms-heading">
+            <div class="search-group-header">
+                <h3 id="search-symptoms-heading" class="matched-subheading">
+                    {{ ui.search_symptoms_group }} ({{ results.symptoms_total }})
+                </h3>
+                {% if results.symptoms_total > 20 %}
+                    <span class="type-chip">{{ ui.search_showing_top }}</span>
+                {% endif %}
+            </div>
+            {% if results.symptoms %}
+                <div class="rec-stack">
+                    {% for symptom in results.symptoms %}
+                        <article class="rec-card search-result-card">
+                            <div class="rec-card-header">
+                                <div>
+                                    <h4 class="rec-title">
+                                        {% if symptom.sanskrit_name %}{{ symptom.sanskrit_name }} {% endif %}
+                                        <span class="rec-subtitle">{% if symptom.sanskrit_name %}({{ symptom.name }}){% else %}{{ symptom.name }}{% endif %}</span>
+                                    </h4>
+                                </div>
+                                {% if symptom.category %}
+                                    <span class="category-chip">{{ symptom.category }}</span>
+                                {% endif %}
+                            </div>
+
+                            {% if symptom.description %}
+                                <p class="search-card-desc">{{ symptom.description }}</p>
+                            {% endif %}
+
+                            {% with syns=symptom.synonyms.all %}
+                                {% if syns %}
+                                    <div class="search-indications-row">
+                                        <span class="search-row-label">{{ ui.synonyms_label }}:</span>
+                                        <div class="tag-list">
+                                            {% for syn in syns %}
+                                                <span class="tag-chip">{{ syn.term }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+
+                            {% with linked_herbs=symptom.herbs.all %}
+                                {% if linked_herbs %}
+                                    <div class="search-indications-row">
+                                        <span class="search-row-label">{{ ui.linked_herbs_label }}:</span>
+                                        <div class="search-link-chips">
+                                            {% for herb in linked_herbs %}
+                                                <a
+                                                    href="{% url 'materia_medica:herb_detail' herb.pk %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+                                                    class="search-entity-link"
+                                                >{{ herb.name_sanskrit }} ({{ herb.name_english }})</a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+
+                            {% with linked_forms=symptom.formulations.all %}
+                                {% if linked_forms %}
+                                    <div class="search-indications-row">
+                                        <span class="search-row-label">{{ ui.linked_formulations_label }}:</span>
+                                        <div class="search-link-chips">
+                                            {% for formulation in linked_forms %}
+                                                <a
+                                                    href="{% url 'materia_medica:formulation_detail' formulation.pk %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+                                                    class="search-entity-link"
+                                                >{{ formulation.name_sanskrit }} ({{ formulation.name_english }})</a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="search-group-empty">{{ ui.no_matching_symptoms }}</p>
+            {% endif %}
+        </section>
+    </div>
+{% endif %}

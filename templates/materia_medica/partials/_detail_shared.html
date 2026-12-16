@@ -1,0 +1,104 @@
+{% if properties %}
+    <section class="detail-section" aria-label="Dravyaguna Properties">
+        <h2 class="matched-subheading">Dravyaguna Properties</h2>
+        <div class="props-grid">
+            <div class="prop-cell">
+                <span class="prop-label">{{ ui.rasa }}</span>
+                <span class="prop-value">{{ properties.rasa }}</span>
+            </div>
+            <div class="prop-cell">
+                <span class="prop-label">{{ ui.guna }}</span>
+                <span class="prop-value">{{ properties.guna }}</span>
+            </div>
+            <div class="prop-cell">
+                <span class="prop-label">{{ ui.virya }}</span>
+                <span class="prop-value">{{ properties.get_virya_display }}</span>
+            </div>
+            <div class="prop-cell">
+                <span class="prop-label">{{ ui.vipaka }}</span>
+                <span class="prop-value">{{ properties.get_vipaka_display }}</span>
+            </div>
+            {% if properties.dosha_effect %}
+                <div class="prop-cell prop-cell-wide">
+                    <span class="prop-label">{{ ui.dosha_effect }}</span>
+                    <span class="prop-value">{{ properties.dosha_effect }}</span>
+                </div>
+            {% endif %}
+            {% if properties.prabhava %}
+                <div class="prop-cell prop-cell-wide">
+                    <span class="prop-label">{{ ui.prabhava }}</span>
+                    <span class="prop-value">{{ properties.prabhava }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endif %}
+
+{% if indications %}
+    <section class="detail-section" aria-label="{{ ui.indications_label }}">
+        <h2 class="matched-subheading">{{ ui.indications_label }}</h2>
+        <div class="indication-match-list">
+            {% for sym in indications %}
+                <span class="indication-chip">
+                    {{ sym.name }}{% if sym.sanskrit_name %} ({{ sym.sanskrit_name }}){% endif %}
+                </span>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
+<section class="detail-section" aria-label="{{ ui.safety_alerts_label }}">
+    <h2 class="matched-subheading">{{ ui.safety_alerts_label }}</h2>
+    {% if safety_alerts %}
+        <div class="safety-summary-stack">
+            {% for entry in safety_alerts %}
+                <div class="safety-banner safety-banner-{{ entry.alert.severity }}">
+                    <div class="safety-banner-head">
+                        <span class="severity-badge severity-{{ entry.alert.severity }}">
+                            {{ entry.alert.get_severity_display }}
+                        </span>
+                        <strong>{{ entry.title }}</strong>
+                        <span class="condition-tag">{{ entry.alert.get_condition_display }}</span>
+                        {% if entry.alert.gender_restriction %}
+                            <span class="condition-tag">{{ entry.alert.get_gender_restriction_display }}</span>
+                        {% endif %}
+                        {% if entry.alert.min_age %}
+                            <span class="condition-tag">Age &lt; {{ entry.alert.min_age }}</span>
+                        {% endif %}
+                        {% if entry.alert.max_age %}
+                            <span class="condition-tag">Age &gt; {{ entry.alert.max_age }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="safety-banner-msg">{{ entry.message }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="safety-neutral-box">{{ ui.no_safety_alerts_recorded }}</div>
+    {% endif %}
+</section>
+
+<section class="detail-section" aria-label="{{ ui.references }}">
+    <h2 class="matched-subheading">{{ ui.references }}</h2>
+    {% if references %}
+        <div class="ref-block detail-ref-block">
+            <ul class="ref-list">
+                {% for ref in references %}
+                    <li>
+                        <span>
+                            {{ ref.text_name }}{% if ref.section %} &mdash; {{ ref.section }}{% endif %}{% if ref.chapter %}, Ch. {{ ref.chapter }}{% endif %}{% if ref.verse %}, v. {{ ref.verse }}{% endif %}
+                        </span>
+                        {% if ref.verified %}
+                            <span class="ref-status ref-verified">{{ ui.verified }}</span>
+                        {% else %}
+                            <span class="ref-status ref-unverified">{{ ui.unverified }}</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% else %}
+        <p class="field-hint">{{ ui.reference_not_available }}</p>
+    {% endif %}
+    <p class="placeholder-note">{{ ui.unverified_notice }}</p>
+</section>
