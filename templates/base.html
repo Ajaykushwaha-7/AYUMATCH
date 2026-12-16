@@ -5,6 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}AyuMatch — {{ ui.site_tagline }}{% endblock %}</title>
+    <script>
+        (function () {
+            var theme = null;
+            try {
+                theme = localStorage.getItem("ayumatch-theme");
+            } catch (error) {
+                theme = null;
+            }
+            if (theme !== "light" && theme !== "dark") {
+                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
     <link rel="stylesheet" href="{% static 'css/ayumatch.css' %}">
     {% if ui_language == "hi" or result_page and response_language == "hi" %}
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,6 +74,15 @@
                         <span aria-hidden="true">|</span>
                         <button type="submit" name="language" value="hinglish" aria-label="{{ ui.website_language }}: {{ ui.website_language_hinglish }}" {% if ui_language == "hinglish" %}aria-current="true"{% endif %}>{{ ui.website_language_hinglish }}</button>
                     </form>
+                    <button type="button" class="theme-toggle" aria-label="{{ ui.dark_mode_toggle_label }}" aria-pressed="false">
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/>
+                        </svg>
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+                        </svg>
+                    </button>
                 </nav>
             </div>
         </header>
@@ -94,6 +117,26 @@
     {{ ui_translations|json_script:"ui-translations" }}
     <script>
         (function () {
+            var themeToggle = document.querySelector(".theme-toggle");
+            if (themeToggle) {
+                themeToggle.addEventListener("click", function () {
+                    var nextTheme = document.documentElement.getAttribute("data-theme") === "dark"
+                        ? "light"
+                        : "dark";
+                    document.documentElement.setAttribute("data-theme", nextTheme);
+                    themeToggle.setAttribute("aria-pressed", String(nextTheme === "dark"));
+                    try {
+                        localStorage.setItem("ayumatch-theme", nextTheme);
+                    } catch (error) {
+                        // The theme remains active for this page when storage is unavailable.
+                    }
+                });
+                themeToggle.setAttribute(
+                    "aria-pressed",
+                    String(document.documentElement.getAttribute("data-theme") === "dark")
+                );
+            }
+
             var translationsElement = document.getElementById("ui-translations");
             var translations = translationsElement
                 ? JSON.parse(translationsElement.textContent)

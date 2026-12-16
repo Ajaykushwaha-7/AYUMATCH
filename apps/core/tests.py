@@ -310,6 +310,13 @@ class GeminiServiceTests(TestCase):
 
 
 class AccountViewTests(TestCase):
+    def test_base_template_includes_theme_toggle_and_early_theme_script(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertContains(response, 'aria-label="Toggle dark mode"')
+        self.assertContains(response, 'setAttribute("data-theme", theme)')
+        self.assertContains(response, 'localStorage.getItem("ayumatch-theme")')
+
     def test_navbar_changes_for_authenticated_users(self):
         guest_response = self.client.get(reverse("core:home"))
         self.assertContains(guest_response, reverse("core:login"))
