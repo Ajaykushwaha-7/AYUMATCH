@@ -13,8 +13,9 @@
 
     <section class="short-answer-card" aria-labelledby="short-answer-heading">
         <h3 id="short-answer-heading">{{ answer_ui.short_answer }}</h3>
-        {% if ai_recommendations.summary %}
-            <p class="short-answer-summary">{{ ai_recommendations.summary }}</p>
+        <p class="short-answer-summary">{{ ai_recommendations.summary|default:answer_ui.fallback_summary }}</p>
+        {% if ai_recommendations.general_advice %}
+            <p><strong>{{ answer_ui.general_advice }}:</strong> {{ ai_recommendations.general_advice }}</p>
         {% endif %}
 
         <div class="top-suggestions">
@@ -27,10 +28,6 @@
                 {% endfor %}
             </div>
         </div>
-
-        {% if ai_recommendations.see_doctor_if %}
-            <p class="short-answer-doctor"><strong>{{ answer_ui.see_doctor_if }}</strong> {{ ai_recommendations.see_doctor_if }}</p>
-        {% endif %}
     </section>
 
     <p class="reported-inline">
@@ -44,36 +41,34 @@
         <p class="ai-fallback-note" role="status">{{ answer_ui.keyword_fallback_status }}</p>
     {% endif %}
 
-    <section class="matched-section" aria-label="{{ answer_ui.herbs }}">
-        <h3 class="suggestion-section-heading">{{ answer_ui.herbs }}</h3>
-        {% if ai_recommendations.herbs %}
-            <div class="rec-stack">
-                {% for rec in ai_recommendations.herbs %}
-                    {% include "recommender/partials/_ai_recommendation_card.html" with rec=rec %}
-                {% endfor %}
-            </div>
-        {% else %}
-            <p class="ai-empty-note">{{ answer_ui.no_herbs }}</p>
-        {% endif %}
-    </section>
+    {% include "recommender/partials/action_plan.html" with doctor_advice=ai_recommendations.see_doctor_if %}
 
-    <section class="matched-section" aria-label="{{ answer_ui.formulations }}">
-        <h3 class="suggestion-section-heading">{{ answer_ui.formulations }}</h3>
-        {% if ai_recommendations.formulations %}
-            <div class="rec-stack">
-                {% for rec in ai_recommendations.formulations %}
-                    {% include "recommender/partials/_ai_recommendation_card.html" with rec=rec %}
-                {% endfor %}
-            </div>
-        {% else %}
-            <p class="ai-empty-note">{{ answer_ui.no_formulations }}</p>
-        {% endif %}
-    </section>
-
-    {% if ai_recommendations.general_advice %}
-        <section class="ai-advice-box">
-            <h3 class="matched-subheading">{{ answer_ui.general_advice }}</h3>
-            <p>{{ ai_recommendations.general_advice }}</p>
+    <section class="matched-section" aria-label="{{ answer_ui.supporting_remedies }}">
+        <h3 class="suggestion-section-heading">{{ answer_ui.supporting_remedies }}</h3>
+        <section class="remedy-subsection" aria-label="{{ answer_ui.herbs }}">
+            <h4 class="suggestion-section-heading">{{ answer_ui.herbs }}</h4>
+            {% if ai_recommendations.herbs %}
+                <div class="rec-stack">
+                    {% for rec in ai_recommendations.herbs %}
+                        {% include "recommender/partials/_ai_recommendation_card.html" with rec=rec %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="ai-empty-note">{{ answer_ui.no_herbs }}</p>
+            {% endif %}
         </section>
-    {% endif %}
+
+        <section class="remedy-subsection" aria-label="{{ answer_ui.formulations }}">
+            <h4 class="suggestion-section-heading">{{ answer_ui.formulations }}</h4>
+            {% if ai_recommendations.formulations %}
+                <div class="rec-stack">
+                    {% for rec in ai_recommendations.formulations %}
+                        {% include "recommender/partials/_ai_recommendation_card.html" with rec=rec %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="ai-empty-note">{{ answer_ui.no_formulations }}</p>
+            {% endif %}
+        </section>
+    </section>
 </article>

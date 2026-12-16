@@ -22,54 +22,35 @@
     <div class="botanical-grid">
         <figure class="botanical-card">
             <img src="{% static 'images/ashwagandha.jpg' %}" alt="Ashwagandha {{ ui.botanical_illustration }}">
-            <figcaption>
-                <span>Ashwagandha</span>
-                <small>Withania somnifera</small>
-            </figcaption>
+            <figcaption><span>Ashwagandha</span><small>Withania somnifera</small></figcaption>
         </figure>
         <figure class="botanical-card">
             <img src="{% static 'images/Haridra.jpg' %}" alt="Haridra {{ ui.botanical_illustration }}">
-            <figcaption>
-                <span>Haridra</span>
-                <small>Curcuma longa</small>
-            </figcaption>
+            <figcaption><span>Haridra</span><small>Curcuma longa</small></figcaption>
         </figure>
         <figure class="botanical-card">
             <img src="{% static 'images/tulsi.jpg' %}" alt="Tulsi {{ ui.botanical_illustration }}">
-            <figcaption>
-                <span>Tulsi</span>
-                <small>Ocimum sanctum</small>
-            </figcaption>
+            <figcaption><span>Tulsi</span><small>Ocimum sanctum</small></figcaption>
         </figure>
         <figure class="botanical-card">
             <img src="{% static 'images/Nimba.jpg' %}" alt="Nimba {{ ui.botanical_illustration }}">
-            <figcaption>
-                <span>Nimba</span>
-                <small>Azadirachta indica</small>
-            </figcaption>
+            <figcaption><span>Nimba</span><small>Azadirachta indica</small></figcaption>
         </figure>
         <figure class="botanical-card">
             <img src="{% static 'images/brahmi.jpg' %}" alt="Brahmi {{ ui.botanical_illustration }}">
-            <figcaption>
-                <span>Brahmi</span>
-                <small>Bacopa monnieri</small>
-            </figcaption>
+            <figcaption><span>Brahmi</span><small>Bacopa monnieri</small></figcaption>
         </figure>
         <figure class="botanical-card">
             <img src="{% static 'images/triphala.jpg' %}" alt="Triphala {{ ui.botanical_illustration }}">
-            <figcaption>
-                <span>Triphala</span>
-                <small>{{ ui.triphala_description }}</small>
-            </figcaption>
+            <figcaption><span>Triphala</span><small>{{ ui.triphala_description }}</small></figcaption>
         </figure>
     </div>
 </section>
 
-<section class="card" aria-labelledby="intake-heading">
+<section class="card intake-card" aria-labelledby="intake-heading">
     <h2 id="intake-heading" class="card-heading">{{ ui.form_heading }}</h2>
-    <p class="card-lead">
-        {{ ui.required_fields }}
-    </p>
+    <p class="card-lead">{{ ui.required_fields }}</p>
+    <p class="form-progress"><span aria-hidden="true">✦</span> {{ ui.form_progress }}</p>
 
     <form
         class="intake-form"
@@ -82,70 +63,188 @@
     >
         {% csrf_token %}
 
-        <div class="form-group">
-            <label for="{{ form.symptoms.id_for_label }}" class="form-label">
-                {{ form.symptoms.label }} <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            {{ form.symptoms }}
-            {% if form.symptoms.help_text %}
-                <p class="field-hint">{{ form.symptoms.help_text }}</p>
-            {% endif %}
-        </div>
-
-        <div class="form-group response-language-group">
-            <label for="{{ form.response_language.id_for_label }}" class="form-label">
-                {{ form.response_language.label }}
-            </label>
-            {{ form.response_language }}
-            {% for error in form.response_language.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
-            <p class="field-hint">{{ ui.answer_language_help }}</p>
-        </div>
-
-        <div class="form-row-two">
-            <div class="form-group">
-                <label for="{{ form.age.id_for_label }}" class="form-label">
-                    {{ form.age.label }}
-                </label>
-                {{ form.age }}
-                {% for error in form.age.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        <section class="intake-section-card" aria-labelledby="patient-section-heading">
+            <h3 id="patient-section-heading" class="intake-section-heading">
+                <span class="section-icon" aria-hidden="true">♙</span>{{ ui.patient_section }}
+            </h3>
+            <div class="form-row-two">
+                <div class="form-group">
+                    <label for="{{ form.patient_name.id_for_label }}" class="form-label">{{ form.patient_name.label }}</label>
+                    {{ form.patient_name }}
+                    {% for error in form.patient_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.for_whom.id_for_label }}" class="form-label">{{ form.for_whom.label }}</label>
+                    {{ form.for_whom }}
+                    {% for error in form.for_whom.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.age.id_for_label }}" class="form-label">{{ form.age.label }} <span class="required-mark" aria-hidden="true">*</span></label>
+                    {{ form.age }}
+                    {% for error in form.age.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.gender.id_for_label }}" class="form-label">{{ form.gender.label }}</label>
+                    {{ form.gender }}
+                    {% for error in form.gender.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </div>
             </div>
+        </section>
 
+        <section class="intake-section-card" aria-labelledby="symptoms-section-heading">
+            <h3 id="symptoms-section-heading" class="intake-section-heading">
+                <span class="section-icon" aria-hidden="true">✚</span>{{ ui.symptoms_section }}
+            </h3>
             <div class="form-group">
-                <label for="{{ form.gender.id_for_label }}" class="form-label">
-                    {{ form.gender.label }}
-                </label>
-                {{ form.gender }}
-                {% for error in form.gender.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                <label for="{{ form.symptoms.id_for_label }}" class="form-label">{{ form.symptoms.label }} <span class="required-mark" aria-hidden="true">*</span></label>
+                {{ form.symptoms }}
+                {% if form.symptoms.help_text %}<p class="field-hint">{{ form.symptoms.help_text }}</p>{% endif %}
+                {% for error in form.symptoms.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
             </div>
-        </div>
+            <div class="quick-symptoms">
+                <span class="form-label">{{ ui.quick_symptoms_heading }}</span>
+                <div class="quick-symptom-chips">
+                    {% for value, label in form.quick_symptoms %}
+                        <button class="quick-symptom-chip" type="button" data-symptom="{{ value }}">{{ label }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-row-two symptom-detail-row">
+                <div class="form-group">
+                    <label for="{{ form.duration.id_for_label }}" class="form-label">{{ form.duration.label }}</label>
+                    {{ form.duration }}
+                    {% for error in form.duration.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </div>
+                <fieldset class="severity-fieldset">
+                    <legend class="form-label">{{ form.severity.label }}</legend>
+                    <div class="severity-radio-cards">
+                        {% for radio in form.severity %}
+                            <label class="severity-radio-card" for="{{ radio.id_for_label }}">
+                                {{ radio.tag }}<span>{{ radio.choice_label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {% for error in form.severity.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </fieldset>
+            </div>
+        </section>
 
-        <fieldset class="conditions-fieldset">
-            <legend>{{ form.conditions.label }}</legend>
-            {% if form.conditions.help_text %}
-                <p class="field-hint">{{ form.conditions.help_text }}</p>
-            {% endif %}
-            {% for error in form.conditions.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
-            <div class="conditions-grid">
-                {% for checkbox in form.conditions %}
-                    <label class="condition-pill" for="{{ checkbox.id_for_label }}">
-                        {{ checkbox.tag }}
-                        <span>{{ checkbox.choice_label }}</span>
+        <section class="intake-section-card" aria-labelledby="health-section-heading">
+            <h3 id="health-section-heading" class="intake-section-heading">
+                <span class="section-icon" aria-hidden="true">♡</span>{{ ui.health_history_section }}
+            </h3>
+            <fieldset class="conditions-fieldset">
+                <legend>{{ form.conditions.label }}</legend>
+                <p class="field-hint">{{ ui.conditions_help }}</p>
+                {% for error in form.conditions.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                <div class="conditions-grid">
+                    {% for checkbox in form.conditions %}
+                        <label class="condition-pill" for="{{ checkbox.id_for_label }}">
+                            {{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span>
+                        </label>
+                    {% endfor %}
+                    <label class="condition-pill condition-none-pill" for="{{ form.conditions_none.id_for_label }}">
+                        {{ form.conditions_none }}<span>{{ form.conditions_none.label }}</span>
                     </label>
-                {% endfor %}
+                </div>
+            </fieldset>
+            {% for error in form.conditions_none.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            <div class="form-row-two health-detail-row">
+                <div class="form-group">
+                    <label for="{{ form.other_conditions.id_for_label }}" class="form-label">{{ form.other_conditions.label }}</label>
+                    {{ form.other_conditions }}
+                    {% for error in form.other_conditions.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.current_medicines.id_for_label }}" class="form-label">{{ form.current_medicines.label }}</label>
+                    {{ form.current_medicines }}
+                    {% for error in form.current_medicines.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="form-group form-group-wide">
+                    <label for="{{ form.allergy_details.id_for_label }}" class="form-label">{{ form.allergy_details.label }}</label>
+                    {{ form.allergy_details }}
+                    {% for error in form.allergy_details.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                </div>
             </div>
-        </fieldset>
+        </section>
+
+        <section class="intake-section-card" aria-labelledby="lifestyle-section-heading">
+            <h3 id="lifestyle-section-heading" class="intake-section-heading">
+                <span class="section-icon" aria-hidden="true">☼</span>{{ ui.lifestyle_section }}
+            </h3>
+            <div class="form-row-two lifestyle-grid">
+                <div class="form-group"><label for="{{ form.diet.id_for_label }}" class="form-label">{{ form.diet.label }}</label>{{ form.diet }}{% for error in form.diet.errors %}<p class="form-error">{{ error }}</p>{% endfor %}</div>
+                <div class="form-group"><label for="{{ form.sleep.id_for_label }}" class="form-label">{{ form.sleep.label }}</label>{{ form.sleep }}{% for error in form.sleep.errors %}<p class="form-error">{{ error }}</p>{% endfor %}</div>
+                <div class="form-group"><label for="{{ form.water_intake.id_for_label }}" class="form-label">{{ form.water_intake.label }}</label>{{ form.water_intake }}{% for error in form.water_intake.errors %}<p class="form-error">{{ error }}</p>{% endfor %}</div>
+                <div class="form-group"><label for="{{ form.activity.id_for_label }}" class="form-label">{{ form.activity.label }}</label>{{ form.activity }}{% for error in form.activity.errors %}<p class="form-error">{{ error }}</p>{% endfor %}</div>
+                <div class="form-group"><label for="{{ form.stress.id_for_label }}" class="form-label">{{ form.stress.label }}</label>{{ form.stress }}{% for error in form.stress.errors %}<p class="form-error">{{ error }}</p>{% endfor %}</div>
+            </div>
+        </section>
+
+        <section class="intake-section-card" aria-labelledby="language-section-heading">
+            <h3 id="language-section-heading" class="intake-section-heading">
+                <span class="section-icon" aria-hidden="true">文</span>{{ ui.answer_language_section }}
+            </h3>
+            <div class="form-group">
+                <label for="{{ form.response_language.id_for_label }}" class="form-label">{{ form.response_language.label }}</label>
+                {{ form.response_language }}
+                {% for error in form.response_language.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                <p class="field-hint">{{ ui.answer_language_help }}</p>
+            </div>
+        </section>
+
+        <div class="assessment-consent">
+            <label for="{{ form.consent_given.id_for_label }}">
+                {{ form.consent_given }}<span>{{ form.consent_given.label }} <span class="required-mark" aria-hidden="true">*</span></span>
+            </label>
+            <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener">{{ ui.privacy_details_link }}</a>
+            {% for error in form.consent_given.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
 
         <div class="form-actions">
-            <button type="submit" class="btn-primary">
-                {{ ui.analyze_symptoms }}
-            </button>
+            <button type="submit" class="btn-primary">{{ ui.analyze_symptoms }}</button>
             <span id="submit-indicator" class="htmx-indicator" role="status" aria-live="polite">
-                <span class="spinner-dot" aria-hidden="true"></span>
-                {{ ui.submit_waiting }}
+                <span class="spinner-dot" aria-hidden="true"></span>{{ ui.submit_waiting }}
             </span>
         </div>
     </form>
 </section>
 
 <section id="results-container" class="results-region" aria-live="polite"></section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (function () {
+        var symptomField = document.getElementById("id_symptoms");
+        document.querySelectorAll(".quick-symptom-chip").forEach(function (chip) {
+            chip.addEventListener("click", function () {
+                if (!symptomField) return;
+                var separator = symptomField.value.trim() ? ", " : "";
+                symptomField.value = symptomField.value.trim() + separator + chip.dataset.symptom.replace(/_/g, " ");
+                symptomField.dispatchEvent(new Event("input", { bubbles: true }));
+                symptomField.focus();
+            });
+        });
+
+        var noneCheckbox = document.getElementById("id_conditions_none");
+        var conditionCheckboxes = document.querySelectorAll(
+            'input[name="conditions"]:not(#id_conditions_none)'
+        );
+        if (noneCheckbox) {
+            noneCheckbox.addEventListener("change", function () {
+                if (noneCheckbox.checked) {
+                    conditionCheckboxes.forEach(function (checkbox) {
+                        checkbox.checked = false;
+                    });
+                }
+            });
+            conditionCheckboxes.forEach(function (checkbox) {
+                checkbox.addEventListener("change", function () {
+                    if (checkbox.checked) noneCheckbox.checked = false;
+                });
+            });
+        }
+    })();
+</script>
 {% endblock %}

@@ -11,13 +11,20 @@
             {% for entry in reports %}
                 <article class="history-item">
                     <div class="history-item-fields">
+                        {% if entry.report.patient_name %}<p><strong>{{ ui.history_patient_name }}:</strong> {{ entry.report.patient_name }}</p>{% endif %}
                         <p><strong>{{ ui.history_date }}:</strong> {{ entry.report.created_at|date:"DATE_FORMAT" }}</p>
                         <p><strong>{{ ui.history_symptoms }}:</strong> {{ entry.report.raw_symptom_text }}</p>
+                        <p><strong>{{ ui.history_severity }}:</strong> {{ entry.severity_name }}</p>
                         <p><strong>{{ ui.history_language }}:</strong> {{ entry.language_name }}</p>
                     </div>
-                    <a class="btn-secondary history-open-link" href="{% url 'core:history_result' entry.report.id %}">
-                        {{ ui.open_saved_result }}
-                    </a>
+                    <div class="history-item-actions">
+                        <a class="btn-secondary history-open-link" href="{% url 'core:history_result' entry.report.id %}">
+                            {{ ui.open_saved_result }}
+                        </a>
+                        <a class="btn-secondary history-download-link" href="{% url 'recommender:download_report_pdf' entry.report.id %}">
+                            {{ ui.download_pdf }}
+                        </a>
+                    </div>
                 </article>
             {% endfor %}
         </div>

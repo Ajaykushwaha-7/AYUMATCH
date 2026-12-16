@@ -388,6 +388,8 @@ class AccountViewTests(TestCase):
             user=owner,
             raw_symptom_text="my symptom search",
             response_language="hinglish",
+            patient_name="History Patient",
+            severity=RecommendationReport.SeverityChoices.MODERATE,
         )
         RecommendationReport.objects.create(
             user=other_user,
@@ -399,7 +401,10 @@ class AccountViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "my symptom search")
+        self.assertContains(response, "History Patient")
+        self.assertContains(response, "Moderate")
         self.assertContains(response, "Hinglish")
+        self.assertContains(response, "Download PDF")
         self.assertNotContains(response, "someone-else-private-search")
 
     def test_history_result_is_owner_only_and_guests_are_redirected(self):
@@ -440,6 +445,7 @@ class AccountViewTests(TestCase):
         self.assertContains(response, "Chhota Jawab")
         self.assertContains(response, "Saved assessment summary.")
         self.assertContains(response, "reopen this assessment")
+        self.assertContains(response, "PDF download karein")
 
     def test_privacy_page_discloses_stored_fields_and_gemini_processing(self):
         response = self.client.get(reverse("core:privacy"))
@@ -465,6 +471,19 @@ class AccountViewTests(TestCase):
             home_response.context["form"].initial["response_language"],
             "hi",
         )
+
+    def test_hinglish_is_supported_as_a_website_ui_language(self):
+        response = self.client.post(
+            reverse("core:set_ui_language"),
+            {"language": "hinglish", "next": reverse("core:home")},
+        )
+        self.assertRedirects(response, reverse("core:home"))
+
+        home_response = self.client.get(reverse("core:home"))
+        self.assertContains(home_response, '<html lang="hinglish">')
+        self.assertContains(home_response, "Health history")
+        self.assertContains(home_response, "HINGLISH")
+        self.assertEqual(home_response.context["ui_language"], "hinglish")
 
     def test_ui_and_answer_languages_remain_independent(self):
         self.client.post(
@@ -509,6 +528,8 @@ class AccountViewTests(TestCase):
                 reverse("recommender:results"),
                 {
                     "symptoms": "bukhar aur sir dard",
+                    "age": "34",
+                    "consent_given": "on",
                     "response_language": "hinglish",
                 },
             )

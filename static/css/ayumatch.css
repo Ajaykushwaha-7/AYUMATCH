@@ -758,6 +758,83 @@ textarea.form-control {
     color: var(--ink-secondary);
 }
 
+.action-plan-section {
+    margin-top: 1.25rem;
+}
+
+.action-plan-steps {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.action-plan-card {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border: 1px solid var(--border-sage);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+}
+
+.action-plan-number {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--green-deep);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.action-plan-content h4 {
+    margin: 0;
+    color: var(--green-deep);
+    font-size: 1rem;
+}
+
+.action-plan-content p {
+    margin: 0.25rem 0 0;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+}
+
+.action-plan-improve {
+    margin: 0.8rem 0 0;
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-sage-soft);
+    color: var(--ink-secondary);
+}
+
+.doctor-red-flags {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+    color: var(--danger-text);
+}
+
+.doctor-red-flags li + li {
+    margin-top: 0.25rem;
+}
+
+.remedy-subsection + .remedy-subsection {
+    margin-top: 1rem;
+}
+
+.fallback-safety-summary {
+    margin-bottom: 1rem;
+}
+
+.fallback-safety-summary .safety-banner p {
+    margin: 0.35rem 0 0;
+}
+
 .ai-empty-note {
     margin: 0;
     color: var(--ink-muted);
@@ -1658,7 +1735,7 @@ html[lang="hi"] .ai-rec-title {
 
 .analytics-table {
     width: 100%;
-    min-width: 900px;
+    min-width: 1800px;
     border-collapse: collapse;
     font-size: 0.85rem;
 }
@@ -1712,5 +1789,207 @@ html[lang="hi"] .ai-rec-title {
 
     .analytics-detail-list dd {
         margin-bottom: 0.7rem;
+    }
+}
+
+.intake-card {
+    max-width: 920px;
+    margin-inline: auto;
+}
+
+.form-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: -0.5rem 0 1.2rem;
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+}
+
+.form-progress span {
+    color: var(--earth-terracotta);
+}
+
+.intake-section-card {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 1.4rem);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    background: linear-gradient(145deg, #fff 0%, var(--bg-sage-soft) 100%);
+    box-shadow: 0 5px 16px rgba(35, 57, 43, 0.045);
+}
+
+.intake-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0 0 1.1rem;
+    color: var(--green-deep);
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.12rem;
+}
+
+.section-icon {
+    display: inline-grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #e7efe6;
+    color: var(--green-primary);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.symptom-detail-row,
+.health-detail-row {
+    margin-top: 1rem;
+}
+
+.quick-symptoms {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+}
+
+.quick-symptom-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.quick-symptom-chip {
+    border: 1px solid var(--border-sage);
+    border-radius: 999px;
+    padding: 0.38rem 0.72rem;
+    background: #fff;
+    color: var(--green-deep);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.quick-symptom-chip:hover {
+    border-color: var(--green-muted);
+    background: #f0f5ef;
+    transform: translateY(-1px);
+}
+
+.quick-symptom-chip:focus-visible,
+.severity-radio-card:focus-within {
+    outline: 3px solid rgba(45, 90, 63, 0.25);
+    outline-offset: 2px;
+}
+
+.severity-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.severity-fieldset legend {
+    margin-bottom: 0.4rem;
+}
+
+.severity-radio-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+}
+
+.severity-radio-card {
+    display: flex;
+    min-height: 2.8rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.45rem;
+    background: #fff;
+    color: var(--ink-primary);
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.severity-radio-card:has(input:checked) {
+    border-color: var(--green-primary);
+    background: #edf4ec;
+    color: var(--green-deep);
+    font-weight: 700;
+}
+
+.severity-radio-input {
+    accent-color: var(--green-primary);
+}
+
+.condition-none-pill {
+    border-color: var(--border-sage);
+}
+
+.form-group-wide {
+    grid-column: 1 / -1;
+}
+
+.lifestyle-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.assessment-consent {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border-sage);
+    border-radius: var(--radius-sm);
+    background: #f6f8f3;
+}
+
+.assessment-consent label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.assessment-consent input {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    margin-top: 0.2rem;
+    accent-color: var(--green-primary);
+}
+
+.assessment-consent a {
+    width: fit-content;
+    margin-left: 1.6rem;
+    font-size: 0.82rem;
+    color: var(--green-deep);
+}
+
+@media (max-width: 700px) {
+    .lifestyle-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .form-row-two,
+    .lifestyle-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .severity-radio-cards {
+        gap: 0.35rem;
+    }
+
+    .severity-radio-card {
+        flex-direction: column;
+        gap: 0.2rem;
+        font-size: 0.78rem;
     }
 }

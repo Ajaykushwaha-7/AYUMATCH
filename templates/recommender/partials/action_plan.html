@@ -1,0 +1,31 @@
+<section class="action-plan-section" aria-labelledby="action-plan-heading">
+    <h3 id="action-plan-heading" class="suggestion-section-heading">{{ answer_ui.action_plan_heading }}</h3>
+    <ol class="action-plan-steps">
+        {% for step in action_plan.steps %}
+            <li class="action-plan-card">
+                <span class="action-plan-number" aria-hidden="true">{{ forloop.counter }}</span>
+                <div class="action-plan-content">
+                    <h4>{{ step.title }}</h4>
+                    <p>{{ step.details }}</p>
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+    {% if action_plan.improve_in %}
+        <p class="action-plan-improve">
+            <strong>{{ answer_ui.improve_in_heading }}:</strong> {{ action_plan.improve_in }}
+        </p>
+    {% endif %}
+</section>
+
+<section class="ai-doctor-box" aria-labelledby="doctor-red-flags-heading">
+    <h3 id="doctor-red-flags-heading" class="matched-subheading">{{ answer_ui.see_doctor_if }}</h3>
+    <ul class="doctor-red-flags">
+        {% for warning in action_plan.red_flags %}
+            <li>{{ warning }}</li>
+        {% endfor %}
+    </ul>
+    {% if doctor_advice %}
+        <p class="doctor-advice">{{ doctor_advice }}</p>
+    {% endif %}
+</section>

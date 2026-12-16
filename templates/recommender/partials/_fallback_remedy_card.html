@@ -1,0 +1,42 @@
+<article class="rec-card ai-suggestion-card">
+    <h4 class="ai-rec-title">
+        {{ rec.item.name_sanskrit }}
+        {% if rec.item.name_english %}
+            <span class="ai-rec-english">({{ rec.item.name_english }})</span>
+        {% endif %}
+    </h4>
+    <p class="ai-why-line">
+        <strong>{{ answer_ui.why_this_may_help }}</strong>
+        {% if response_language == "hi" or response_language == "hinglish" %}
+            {{ answer_ui.fallback_why }}
+        {% else %}
+            {{ rec.item.description|default:answer_ui.fallback_why }}
+        {% endif %}
+    </p>
+    <div class="ai-caution-box">
+        {% if rec.active_alerts %}
+            {% for alert in rec.active_alerts %}
+                <p>
+                    <strong>
+                        {% if alert.severity == "contraindicated" %}{{ answer_ui.avoid_if }}{% elif alert.severity == "caution" %}{{ answer_ui.caution_for }}{% else %}{{ answer_ui.safety_information_for }}{% endif %}
+                        {% if alert.condition == "diabetes" %}{{ answer_ui.condition_diabetes }}{% elif alert.condition == "hypertension" %}{{ answer_ui.condition_hypertension }}{% elif alert.condition == "pregnancy" %}{{ answer_ui.condition_pregnancy }}{% elif alert.condition == "kidney_issue" %}{{ answer_ui.condition_kidney_issue }}{% else %}{{ answer_ui.condition_allergy }}{% endif %}:
+                    </strong>
+                    {% if response_language == "hinglish" %}
+                        {{ alert.hinglish_title|default:answer_ui.safety_alert_title }}:
+                        {{ alert.hinglish_message|default:answer_ui.untranslated_database_alert }}
+                    {% else %}
+                        {{ alert.title }}: {{ alert.message }}
+                    {% endif %}
+                </p>
+            {% endfor %}
+        {% elif submitted.conditions %}
+            <p>{{ answer_ui.no_database_alert }}</p>
+        {% else %}
+            <p>{{ answer_ui.no_conditions_selected }}</p>
+        {% endif %}
+    </div>
+    <details class="ai-more-details">
+        <summary>{{ answer_ui.more_details }}</summary>
+        {% include "recommender/partials/_recommendation_meta.html" with rec=rec %}
+    </details>
+</article>

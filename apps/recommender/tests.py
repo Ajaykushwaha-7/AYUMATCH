@@ -10,7 +10,7 @@ from django.utils import timezone
 from google.genai import errors as genai_errors
 
 from apps.core.services.gemini_client import DEFAULT_REQUEST_TIMEOUT_MS
-from apps.core.i18n import TRANSLATIONS
+from apps.core.i18n import TRANSLATIONS, get_labels
 from apps.core.services.gemini_service import SymptomExtractionResult
 from apps.materia_medica.models import (
     Formulation,
@@ -28,10 +28,19 @@ from apps.recommender.services.gemini_recommender import (
     GeminiRecommendationResult,
     generate_recommendations,
 )
+from apps.recommender.services.pdf_report import _build_story, create_recommendation_pdf
 from apps.recommender.services.recommendation_service import (
     alert_applies_to_patient,
     build_recommendations,
+    build_top_suggestions,
 )
+
+
+def valid_intake_data(**overrides):
+    """Provide required fields for tests that exercise valid assessment submissions."""
+    data = {"age": "34", "consent_given": "on"}
+    data.update(overrides)
+    return data
 
 
 class SymptomIntakeViewTests(TestCase):
@@ -171,6 +180,107 @@ class SymptomIntakeViewTests(TestCase):
         self.assertEqual(set(TRANSLATIONS["en"]), set(TRANSLATIONS["hinglish"]))
         self.assertEqual(set(TRANSLATIONS["en"]), set(TRANSLATIONS["hi"]))
 
+    def test_intake_form_strips_text_and_validates_age_consent_and_lengths(self):
+        valid_form = SymptomIntakeForm(
+            data=valid_intake_data(
+                patient_name="  Patient Name  ",
+                symptoms="  headache  ",
+                current_medicines="  medicine A  ",
+                conditions=["diabetes"],
+                conditions_none="on",
+            )
+        )
+        self.assertTrue(valid_form.is_valid(), valid_form.errors)
+        self.assertEqual(valid_form.cleaned_data["patient_name"], "Patient Name")
+        self.assertEqual(valid_form.cleaned_data["symptoms"], "headache")
+        self.assertEqual(valid_form.cleaned_data["current_medicines"], "medicine A")
+        self.assertEqual(valid_form.cleaned_data["conditions"], [])
+        self.assertTrue(valid_form.cleaned_data["conditions_none"])
+
+        invalid_form = SymptomIntakeForm(
+            data={"age": "121", "symptoms": "headache", "consent_given": ""}
+        )
+        self.assertFalse(invalid_form.is_valid())
+        self.assertIn("age", invalid_form.errors)
+        self.assertIn("consent_given", invalid_form.errors)
+
+        long_text_form = SymptomIntakeForm(
+            data=valid_intake_data(
+                symptoms="x" * 1001,
+                patient_name="x" * 81,
+                current_medicines="x" * 301,
+                other_conditions="x" * 301,
+                allergy_details="x" * 301,
+            )
+        )
+        self.assertFalse(long_text_form.is_valid())
+        self.assertIn("symptoms", long_text_form.errors)
+        self.assertIn("patient_name", long_text_form.errors)
+        self.assertIn("current_medicines", long_text_form.errors)
+        self.assertIn("other_conditions", long_text_form.errors)
+        self.assertIn("allergy_details", long_text_form.errors)
+
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_assessment_saves_all_intake_fields_without_sending_patient_name(
+        self,
+        mock_extract,
+    ):
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[],
+            matched_names=[],
+        )
+        response = self.client.post(
+            reverse("recommender:results"),
+            data=valid_intake_data(
+                patient_name="Private Patient Name",
+                for_whom="family_member",
+                age="0",
+                gender="prefer_not_to_say",
+                symptoms="  private symptom text  ",
+                duration="3_7_days",
+                severity="severe",
+                conditions=["diabetes", "allergy"],
+                other_conditions="asthma",
+                current_medicines="medicine A",
+                allergy_details="pollen",
+                diet="vegetarian",
+                sleep="less",
+                water_intake="low",
+                activity="medium",
+                stress="high",
+                response_language="hinglish",
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        report = RecommendationReport.objects.get(
+            raw_symptom_text="private symptom text"
+        )
+        self.assertEqual(report.patient_name, "Private Patient Name")
+        self.assertEqual(report.for_whom, "family_member")
+        self.assertEqual(report.age, 0)
+        self.assertEqual(report.gender, "prefer_not_to_say")
+        self.assertEqual(report.duration, "3_7_days")
+        self.assertEqual(report.severity, "severe")
+        self.assertEqual(report.conditions, ["diabetes", "allergy"])
+        self.assertEqual(report.other_conditions, "asthma")
+        self.assertEqual(report.current_medicines, "medicine A")
+        self.assertEqual(report.allergy_details, "pollen")
+        self.assertEqual(report.diet, "vegetarian")
+        self.assertEqual(report.sleep, "less")
+        self.assertEqual(report.water_intake, "low")
+        self.assertEqual(report.activity, "medium")
+        self.assertEqual(report.stress, "high")
+        self.assertTrue(report.consent_given)
+        self.assertEqual(report.response_language, "hinglish")
+
+        gemini_call = self.mock_generate_recommendations.call_args
+        self.assertNotIn("Private Patient Name", repr(gemini_call))
+        self.assertEqual(gemini_call.kwargs["duration"], "3_7_days")
+        self.assertEqual(gemini_call.kwargs["severity"], "severe")
+        self.assertEqual(gemini_call.kwargs["current_medicines"], "medicine A")
+        self.assertEqual(gemini_call.kwargs["allergy_details"], "pollen")
+
     def test_home_page_renders_form_htmx_and_disclaimer(self):
         response = self.client.get(reverse("core:home"))
         self.assertEqual(response.status_code, 200)
@@ -199,11 +309,11 @@ class SymptomIntakeViewTests(TestCase):
 
         response = self.client.post(
             reverse("recommender:results"),
-            data={
-                "symptoms": "acid reflux",
-                "response_language": "hi",
-                "conditions": ["diabetes"],
-            },
+            data=valid_intake_data(
+                symptoms="acid reflux",
+                response_language="hi",
+                conditions=["diabetes"],
+            ),
             HTTP_HX_REQUEST="true",
         )
 
@@ -252,11 +362,11 @@ class SymptomIntakeViewTests(TestCase):
 
         response = self.client.post(
             reverse("recommender:results"),
-            data={
-                "symptoms": "acidity",
-                "response_language": "hinglish",
-                "conditions": ["diabetes"],
-            },
+            data=valid_intake_data(
+                symptoms="acidity",
+                response_language="hinglish",
+                conditions=["diabetes"],
+            ),
         )
 
         self.assertEqual(response.status_code, 200)
@@ -314,7 +424,7 @@ class SymptomIntakeViewTests(TestCase):
 
         response = self.client.post(
             reverse("recommender:results"),
-            data={"symptoms": "acid reflux"},
+            data=valid_intake_data(symptoms="acid reflux"),
         )
 
         self.assertEqual(response.status_code, 200)
@@ -322,6 +432,85 @@ class SymptomIntakeViewTests(TestCase):
         self.assertIn("Safe summary despite incomplete recommendation data.", content)
         self.assertIn("Unknown herb", content)
         self.assertIn("Name not provided", content)
+        self.assertIn("Your step-by-step plan", content)
+        self.assertIn("Rest and ease discomfort", content)
+
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_action_plan_renders_in_order_and_is_saved(self, mock_extract):
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[self.hyperacidity],
+            matched_names=["Hyperacidity"],
+        )
+        plan = {
+            "steps": [
+                {"title": "Rest now", "details": "Use a comfortable posture."},
+                {"title": "Choose light food", "details": "Drink water."},
+                {"title": "Avoid triggers", "details": "Skip foods that worsen symptoms."},
+                {"title": "Keep moving gently", "details": "Stretch if comfortable."},
+                {"title": "Ask before using remedies", "details": "Ask your vaidya about form and amount."},
+                {"title": "Watch for change", "details": "Notice how symptoms change."},
+            ],
+            "improve_in": "Speak with a clinician if there is no improvement.",
+            "red_flags": ["Trouble breathing", "Chest pain", "Fainting"],
+        }
+        self.mock_generate_recommendations.return_value = GeminiRecommendationResult(
+            recommendations={
+                "summary": "A short summary.",
+                "herbs": [],
+                "formulations": [],
+                "action_plan": plan,
+            },
+            model_name="gemini-test",
+        )
+
+        response = self.client.post(
+            reverse("recommender:results"),
+            data=valid_intake_data(symptoms="acid reflux"),
+        )
+        content = response.content.decode("utf-8")
+        ordered_titles = [
+            "Rest now",
+            "Choose light food",
+            "Avoid triggers",
+            "Keep moving gently",
+            "Ask before using remedies",
+            "Watch for change",
+        ]
+        title_positions = [content.index(title) for title in ordered_titles]
+        report = RecommendationReport.objects.get(raw_symptom_text="acid reflux")
+
+        self.assertEqual(title_positions, sorted(title_positions))
+        self.assertLess(content.index("Trouble breathing"), content.index("Supporting Ayurvedic remedies"))
+        self.assertEqual(report.action_plan["steps"], plan["steps"])
+        self.assertEqual(report.action_plan["red_flags"], plan["red_flags"])
+
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_database_fallback_saves_and_renders_hinglish_plan_without_devanagari(
+        self,
+        mock_extract,
+    ):
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[],
+            matched_names=[],
+        )
+
+        response = self.client.post(
+            reverse("recommender:results"),
+            data=valid_intake_data(symptoms="sir dard", response_language="hinglish"),
+        )
+        report = RecommendationReport.objects.get(raw_symptom_text="sir dard")
+        content = response.content.decode("utf-8")
+        result_start = content.index('<article class="results-card"')
+        result_end = content.index("</article>", result_start)
+        result_content = content[result_start:result_end]
+
+        self.assertIn("Aapka step-by-step plan", result_content)
+        self.assertIn("Aaram karein aur takleef kam karein", result_content)
+        self.assertIn("matra vaidya se poochhein", result_content)
+        self.assertRegex(result_content, r"Doctor ko kab dikhayein:")
+        self.assertNotRegex(result_content, r"[\u0900-\u097f]")
+        self.assertEqual(len(report.action_plan["steps"]), 6)
+        self.assertEqual(len(report.action_plan["red_flags"]), 5)
 
     @patch("apps.recommender.views.extract_symptoms")
     def test_hindi_ai_results_render_with_empty_recommendation_lists(self, mock_extract):
@@ -340,7 +529,10 @@ class SymptomIntakeViewTests(TestCase):
 
         response = self.client.post(
             reverse("recommender:results"),
-            data={"symptoms": "bukhar aur sir dard", "response_language": "hi"},
+            data=valid_intake_data(
+                symptoms="bukhar aur sir dard",
+                response_language="hi",
+            ),
         )
 
         self.assertEqual(response.status_code, 200)
@@ -363,10 +555,10 @@ class SymptomIntakeViewTests(TestCase):
 
         response = self.client.post(
             reverse("recommender:results"),
-            data={
-                "symptoms": "bukhar aur sir dard",
-                "response_language": "hinglish",
-            },
+            data=valid_intake_data(
+                symptoms="bukhar aur sir dard",
+                response_language="hinglish",
+            ),
         )
 
         self.assertEqual(response.status_code, 200)
@@ -391,12 +583,12 @@ class SymptomIntakeViewTests(TestCase):
 
         response = self.client.post(
             reverse("recommender:results"),
-            data={
-                "symptoms": "acid reflux and cough",
-                "age": "42",
-                "gender": "female",
-                "conditions": ["diabetes", "hypertension"],
-            },
+            data=valid_intake_data(
+                symptoms="acid reflux and cough",
+                age="42",
+                gender="female",
+                conditions=["diabetes", "hypertension"],
+            ),
             HTTP_HX_REQUEST="true",
         )
         self.assertEqual(response.status_code, 200)
@@ -478,7 +670,7 @@ class SymptomIntakeViewTests(TestCase):
 
         response = self.client.post(
             reverse("recommender:results"),
-            data={"symptoms": "acidity", "conditions": ["diabetes"]},
+            data=valid_intake_data(symptoms="acidity", conditions=["diabetes"]),
             HTTP_HX_REQUEST="true",
         )
 
@@ -502,6 +694,8 @@ class SymptomIntakeViewTests(TestCase):
         self.assertNotIn("<details open", content)
         self.assertIn("Amalaki", content)
         self.assertIn("Indian Gooseberry", content)
+        self.assertIn("Amalaki (Indian Gooseberry)", content)
+        self.assertNotIn("Emblica officinalis", content)
         self.assertIn("Madhura", content)
         self.assertNotIn("AI rasa", content)
         self.assertIn("A sample explanation.", content)
@@ -509,6 +703,9 @@ class SymptomIntakeViewTests(TestCase):
         self.assertIn("Contains Sharkara; monitor blood glucose.", content)
         self.assertIn("A formulation explanation.", content)
         self.assertIn("See a doctor if:", content)
+        self.assertIn("Use caution if", content)
+        self.assertIn("Diabetes:", content)
+        self.assertIn("Your step-by-step plan", content)
 
         report = RecommendationReport.objects.first()
         self.assertIsNotNone(report)
@@ -583,11 +780,11 @@ class SymptomIntakeViewTests(TestCase):
 
         response = self.client.post(
             reverse("recommender:results"),
-            data={
-                "symptoms": "dry cough",
-                "age": "",
-                "gender": "",
-            },
+            data=valid_intake_data(
+                symptoms="dry cough",
+                age="42",
+                gender="",
+            ),
         )
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
@@ -609,7 +806,7 @@ class SymptomIntakeViewTests(TestCase):
 
         response = self.client.post(
             reverse("recommender:results"),
-            data={"symptoms": "unrelated text"},
+            data=valid_intake_data(symptoms="unrelated text"),
             HTTP_HX_REQUEST="true",
         )
         self.assertEqual(response.status_code, 200)
@@ -619,7 +816,7 @@ class SymptomIntakeViewTests(TestCase):
     def test_results_endpoint_handles_blank_symptoms_gracefully(self):
         response = self.client.post(
             reverse("recommender:results"),
-            data={"symptoms": "   "},
+            data=valid_intake_data(symptoms="   "),
             HTTP_HX_REQUEST="true",
         )
         self.assertEqual(response.status_code, 200)
@@ -627,7 +824,7 @@ class SymptomIntakeViewTests(TestCase):
 
         hinglish_response = self.client.post(
             reverse("recommender:results"),
-            data={"symptoms": "   ", "response_language": "hinglish"},
+            data=valid_intake_data(symptoms="   ", response_language="hinglish"),
             HTTP_HX_REQUEST="true",
         )
         self.assertEqual(hinglish_response.status_code, 200)
@@ -686,6 +883,19 @@ class AnalyticsDashboardTests(TestCase):
             age=17,
             gender=RecommendationReport.GenderChoices.FEMALE,
             conditions=["diabetes"],
+            patient_name="<b>Dashboard Patient</b>",
+            for_whom="myself",
+            duration="3_7_days",
+            severity="severe",
+            other_conditions="asthma",
+            current_medicines="medicine B",
+            allergy_details="pollen",
+            diet="vegetarian",
+            sleep="less",
+            water_intake="low",
+            activity="medium",
+            stress="high",
+            consent_given=True,
             used_gemini=True,
         )
         guest_fallback_report = RecommendationReport.objects.create(
@@ -739,6 +949,12 @@ class AnalyticsDashboardTests(TestCase):
         self.assertEqual(len(response.context["daily_rows"]), 7)
         self.assertContains(response, "Recommender analytics")
         self.assertContains(response, "fever and headache")
+        self.assertContains(response, "&lt;b&gt;Dashboard Patient&lt;/b&gt;")
+        self.assertNotContains(response, "<b>Dashboard Patient</b>")
+        self.assertContains(response, "3-7 days")
+        self.assertContains(response, "Severe")
+        self.assertContains(response, "medicine B")
+        self.assertContains(response, "Vegetarian")
         self.assertContains(response, "Guest")
 
         detail = self.client.get(
@@ -749,6 +965,9 @@ class AnalyticsDashboardTests(TestCase):
         )
         self.assertEqual(detail.status_code, 200)
         self.assertContains(detail, "fever and headache")
+        self.assertContains(detail, "&lt;b&gt;Dashboard Patient&lt;/b&gt;")
+        self.assertContains(detail, "pollen")
+        self.assertContains(detail, "Consent given")
         self.assertContains(detail, "Recommendation data")
 
     def test_admin_export_action_returns_csv_and_neutralizes_formulas(self):
@@ -774,6 +993,9 @@ class AnalyticsDashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response["Content-Type"].startswith("text/csv"))
         self.assertIn(b"'=HYPERLINK", response.content)
+        self.assertIn(b"patient_name", response.content)
+        self.assertIn(b"current_medicines", response.content)
+        self.assertIn(b"severity", response.content)
 
 
 class GeminiRecommendationServiceTests(TestCase):
@@ -796,6 +1018,16 @@ class GeminiRecommendationServiceTests(TestCase):
                 age=30,
                 gender="female",
                 conditions=["pregnancy"],
+                duration="more_than_1_month",
+                severity="severe",
+                other_conditions="asthma",
+                current_medicines="medicine A",
+                allergy_details="pollen allergy",
+                diet="vegetarian",
+                sleep="less",
+                water_intake="low",
+                activity="medium",
+                stress="high",
             )
 
         self.assertTrue(result.used_gemini)
@@ -807,6 +1039,19 @@ class GeminiRecommendationServiceTests(TestCase):
         call = mock_client.return_value.models.generate_content.call_args
         self.assertIn("khansi aur gala kharab", call.kwargs["contents"])
         self.assertIn("pregnancy", call.kwargs["contents"])
+        for context_value in (
+            "more_than_1_month",
+            "severe",
+            "asthma",
+            "medicine A",
+            "pollen allergy",
+            "vegetarian",
+            "less",
+            "low",
+            "medium",
+            "high",
+        ):
+            self.assertIn(context_value, call.kwargs["contents"])
         self.assertEqual(call.kwargs["model"], "gemini-3.5-flash-lite")
         self.assertEqual(result.model_name, "gemini-3.5-flash-lite")
         self.assertIn("model=gemini-3.5-flash-lite status=200", "\n".join(logs.output))
@@ -826,6 +1071,12 @@ class GeminiRecommendationServiceTests(TestCase):
         self.assertIn("pregnancy", system_instruction)
         self.assertIn("blood in stool", system_instruction)
         self.assertIn("simple, easy-to-understand english", system_instruction)
+        self.assertIn("action_plan", system_instruction)
+        self.assertIn("5 to 7 short steps", system_instruction)
+        self.assertIn("possible interactions", system_instruction)
+        self.assertIn("doctor se poochhein", system_instruction)
+        self.assertIn("more_than_1_month", system_instruction)
+        self.assertNotIn("patient_name", call.kwargs["contents"])
 
     @override_settings(GEMINI_API_KEY="test-key")
     @patch("apps.core.services.gemini_client.genai.Client")
@@ -877,6 +1128,51 @@ class GeminiRecommendationServiceTests(TestCase):
         self.assertIn("Keep all JSON keys exactly as specified", system_instruction)
         self.assertEqual(config.response_mime_type, "application/json")
         self.assertIsNone(config.response_schema)
+
+    @override_settings(
+        GEMINI_API_KEY="test-key",
+        GEMINI_MODEL="hinglish-test-model",
+        GEMINI_MODELS="hinglish-test-model",
+    )
+    @patch("apps.core.services.gemini_client.genai.Client")
+    def test_hinglish_devanagari_response_is_stripped(self, mock_client):
+        mock_client.return_value.models.generate_content.return_value = Mock(
+            text='{"summary":"Aapko bukhar hai और dard hai","herbs":[],"formulations":[]}'
+        )
+
+        result = generate_recommendations(
+            "bukhar aur dard",
+            age=30,
+            gender="female",
+            conditions=["diabetes"],
+            response_language="hinglish",
+        )
+
+        self.assertTrue(result.used_gemini)
+        self.assertNotRegex(str(result.recommendations), r"[\u0900-\u097f]")
+        self.assertIn("Aapko bukhar hai", result.recommendations["summary"])
+        mock_client.assert_called_once()
+
+    @override_settings(
+        GEMINI_API_KEY="test-key",
+        GEMINI_MODEL="dosage-test-model",
+        GEMINI_MODELS="dosage-test-model",
+    )
+    @patch("apps.core.services.gemini_client.genai.Client")
+    def test_gemini_dosage_response_is_rejected(self, mock_client):
+        mock_client.return_value.models.generate_content.return_value = Mock(
+            text='{"summary":"Summary","herbs":[{"name_sanskrit":"Tulsi","why":"Take 2 g daily"}],"formulations":[]}'
+        )
+
+        result = generate_recommendations(
+            "cough",
+            age=None,
+            gender="",
+            conditions=[],
+        )
+
+        self.assertIsNone(result.recommendations)
+        self.assertEqual(result.fallback_reason, "invalid_json")
 
     @override_settings(GEMINI_API_KEY="")
     @patch("apps.core.services.gemini_client.genai.Client")
@@ -984,3 +1280,197 @@ class GeminiRecommendationServiceTests(TestCase):
             ],
             ["first-model", "second-model"],
         )
+
+
+class RecommendationPdfExportTests(TestCase):
+    def create_report(self, **kwargs):
+        return RecommendationReport.objects.create(
+            raw_symptom_text="headache and fever",
+            **kwargs,
+        )
+
+    def test_top_suggestions_pair_sanskrit_and_common_name_without_botanical_name(self):
+        suggestions = build_top_suggestions(
+            {
+                "herbs": [
+                    {
+                        "name_sanskrit": "Ashwagandha",
+                        "name_english": "Indian Ginseng",
+                        "botanical_name": "Withania somnifera",
+                    }
+                ],
+                "formulations": [],
+            }
+        )
+
+        self.assertEqual(suggestions, [{"name": "Ashwagandha (Indian Ginseng)"}])
+
+    def test_guest_can_download_only_latest_report_in_the_session(self):
+        older_report = self.create_report()
+        latest_report = self.create_report(
+            ai_recommendations={
+                "summary": "Saved summary",
+                "herbs": [],
+                "formulations": [],
+            }
+        )
+        session = self.client.session
+        session["guest_latest_report_id"] = str(latest_report.id)
+        session.save()
+        self.assertEqual(
+            self.client.session["guest_latest_report_id"],
+            str(latest_report.id),
+        )
+        self.assertIsNone(latest_report.user)
+
+        latest_response = self.client.get(
+            reverse("recommender:download_report_pdf", args=[latest_report.id])
+        )
+        older_response = self.client.get(
+            reverse("recommender:download_report_pdf", args=[older_report.id])
+        )
+
+        self.assertEqual(latest_response.status_code, 200)
+        self.assertEqual(latest_response["Content-Type"], "application/pdf")
+        self.assertTrue(latest_response.content.startswith(b"%PDF-"))
+        self.assertIn(b"/FontFile2", latest_response.content)
+        self.assertEqual(older_response.status_code, 404)
+
+    def test_logged_in_user_can_download_only_their_own_report(self):
+        owner = get_user_model().objects.create_user(
+            username="pdf-owner",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        other_user = get_user_model().objects.create_user(
+            username="pdf-other",
+            password="Strong-Unique-Passphrase-742!",
+        )
+        own_report = self.create_report(user=owner)
+        other_report = self.create_report(user=other_user)
+        self.client.force_login(owner)
+
+        own_response = self.client.get(
+            reverse("recommender:download_report_pdf", args=[own_report.id])
+        )
+        other_response = self.client.get(
+            reverse("recommender:download_report_pdf", args=[other_report.id])
+        )
+
+        self.assertEqual(own_response.status_code, 200)
+        self.assertEqual(other_response.status_code, 404)
+
+    def test_pdf_story_uses_saved_hindi_recommendations_and_unverified_references(self):
+        properties = Property.objects.create(
+            rasa="Tikta",
+            guna="Laghu",
+            virya=Property.ViryaChoices.USHNA,
+            vipaka=Property.VipakaChoices.KATU,
+        )
+        herb = Herb.objects.create(
+            name_english="Holy Basil",
+            name_sanskrit="Tulsi",
+            properties=properties,
+        )
+        reference = Reference.objects.create(
+            text_name=Reference.ClassicalTextChoices.BHAVAPRAKASHA_NIGHANTU,
+            section="Haritakyadi Varga",
+            verified=False,
+        )
+        herb.references.add(reference)
+        report = self.create_report(
+            response_language="hi",
+            age=32,
+            gender="female",
+            conditions=["diabetes"],
+            action_plan={
+                "steps": [
+                    {"title": "आराम करें", "details": "आज आराम करें।"},
+                    {"title": "हल्का भोजन चुनें", "details": "सादा भोजन करें।"},
+                    {"title": "बचें", "details": "लक्षण बढ़ाने वाली चीज़ों से बचें।"},
+                    {"title": "हल्की गतिविधि करें", "details": "धीरे चलें।"},
+                    {"title": "पहले पूछें", "details": "मात्रा वैद्य से पूछें।"},
+                    {"title": "बदलाव देखें", "details": "लक्षणों पर नज़र रखें।"},
+                ],
+                "improve_in": "दो दिन में सुधार न हो तो चिकित्सक से बात करें।",
+                "red_flags": [
+                    "साँस लेने में परेशानी हो।",
+                    "सीने में दर्द हो।",
+                    "उल्टी में खून दिखे।",
+                ],
+            },
+            ai_recommendations={
+                "summary": "आपकी जानकारी के आधार पर संक्षिप्त सारांश।",
+                "herbs": [
+                    {
+                        "name_sanskrit": "Tulsi",
+                        "name_english": "Holy Basil",
+                        "why": "यह मदद कर सकता है।",
+                        "cautions": "चिकित्सक से सलाह लें।",
+                    }
+                ],
+                "formulations": [],
+                "general_advice": "आराम करें और पानी पिएँ।",
+                "see_doctor_if": "लक्षण बढ़ें तो डॉक्टर से मिलें।",
+            },
+        )
+        report.recommended_herbs.add(herb)
+
+        story = _build_story(report, get_labels("hi"))
+        story_text = "\n".join(
+            flowable.getPlainText()
+            for flowable in story
+            if hasattr(flowable, "getPlainText")
+        )
+        pdf_content = create_recommendation_pdf(report)
+
+        self.assertIn("आपकी जानकारी के आधार पर संक्षिप्त सारांश।", story_text)
+        self.assertIn("यह मदद कर सकता है।", story_text)
+        self.assertIn("Tikta", story_text)
+        self.assertIn("Haritakyadi Varga", story_text)
+        self.assertIn("असत्यापित", story_text)
+        self.assertIn("आराम करें", story_text)
+        self.assertIn("दो दिन में सुधार न हो", story_text)
+        self.assertIn("सीने में दर्द हो", story_text)
+        self.assertIn("आराम करें और पानी पिएँ।", story_text)
+        self.assertIn("लक्षण बढ़ें तो डॉक्टर से मिलें।", story_text)
+        self.assertIn(b"/FontFile2", pdf_content)
+        self.assertIn(b"/ToUnicode", pdf_content)
+
+    @patch("apps.recommender.views.generate_recommendations")
+    @patch("apps.recommender.views.extract_symptoms")
+    def test_new_guest_result_sets_session_and_displays_download_button(
+        self,
+        mock_extract,
+        mock_generate,
+    ):
+        mock_extract.return_value = SymptomExtractionResult(
+            matched_symptoms=[],
+            matched_names=[],
+        )
+        mock_generate.return_value = GeminiRecommendationResult(
+            recommendations={
+                "summary": "Guest result",
+                "herbs": [],
+                "formulations": [],
+            },
+            model_name="test-model",
+        )
+
+        response = self.client.post(
+            reverse("recommender:results"),
+            data=valid_intake_data(symptoms="headache"),
+        )
+        report = RecommendationReport.objects.get(raw_symptom_text="headache")
+
+        self.assertContains(response, "Download PDF")
+        self.assertEqual(
+            self.client.session["guest_latest_report_id"],
+            str(report.id),
+        )
+        self.assertEqual(
+            self.client.get(
+                reverse("recommender:download_report_pdf", args=[report.id])
+            ).status_code,
+            200,
+        )
+        mock_generate.assert_called_once()

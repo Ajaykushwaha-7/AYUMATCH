@@ -59,11 +59,12 @@ def build_analytics_context(labels):
         female=Count("pk", filter=Q(gender="female")),
         male=Count("pk", filter=Q(gender="male")),
         other=Count("pk", filter=Q(gender="other")),
+        prefer_not_to_say=Count("pk", filter=Q(gender="prefer_not_to_say")),
         unknown=Count("pk", filter=Q(gender="")),
     )
     gender_rows = [
         {"label": labels[f"analytics_gender_{gender}"], "count": gender_counts[gender]}
-        for gender in ("female", "male", "other", "unknown")
+        for gender in ("female", "male", "other", "prefer_not_to_say", "unknown")
     ]
 
     age_counts = reports.aggregate(

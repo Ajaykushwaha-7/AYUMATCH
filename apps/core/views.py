@@ -18,6 +18,7 @@ from apps.core.i18n import (
 from apps.core.services.gemini_service import SymptomExtractionResult
 from apps.recommender.forms import SymptomIntakeForm
 from apps.recommender.models import RecommendationReport
+from apps.recommender.services.action_plan import normalize_action_plan
 from apps.recommender.services.recommendation_service import (
     build_recommendations,
     build_top_suggestions,
@@ -86,6 +87,7 @@ def history(request):
     language = request.session.get(UI_LANGUAGE_SESSION_KEY, "en")
     if language not in SUPPORTED_UI_LANGUAGES:
         language = "en"
+    labels = get_labels(language)
     reports = [
         {
             "report": report,
@@ -94,6 +96,10 @@ def history(request):
                 if report.response_language in SUPPORTED_LANGUAGES
                 else "en"
             )["language_name"],
+            "severity_name": labels.get(
+                f"severity_{report.severity}",
+                labels["not_specified"],
+            ),
         }
         for report in RecommendationReport.objects.filter(user=request.user)
     ]
@@ -149,6 +155,12 @@ def history_result(request, report_id):
             gender=report.gender,
         )
         top_suggestions = build_top_suggestions(ai_recommendations)
+    saved_action_plan = report.action_plan
+    if not saved_action_plan and isinstance(report.ai_recommendations, dict):
+        saved_action_plan = report.ai_recommendations.get("action_plan")
+    action_plan = normalize_action_plan(saved_action_plan, language)
+    if ai_recommendations is not None:
+        ai_recommendations["action_plan"] = action_plan
 
     return render(
         request,
@@ -171,6 +183,7 @@ def history_result(request, report_id):
             "extraction": extraction,
             "bundle": bundle,
             "ai_recommendations": ai_recommendations,
+            "action_plan": action_plan,
             "ai_unavailable": False,
             "ai_unavailable_reason": "",
             "ai_model_name": "",
@@ -180,6 +193,7 @@ def history_result(request, report_id):
             "response_language": language,
             "history_back": True,
             "result_page": True,
+            "report_id": report.id,
         },
     )
 

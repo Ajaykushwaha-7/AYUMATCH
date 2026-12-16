@@ -66,12 +66,10 @@ def build_top_suggestions(recommendations: dict | None) -> list[dict[str, str]]:
             database_match = entry.get("database_match")
             if not isinstance(database_match, dict):
                 database_match = {}
-            name = next(
+            sanskrit_name = next(
                 (
                     value.strip()
                     for value in (
-                        database_match.get("name_english"),
-                        entry.get("name_english"),
                         database_match.get("name_sanskrit"),
                         entry.get("name_sanskrit"),
                     )
@@ -79,10 +77,40 @@ def build_top_suggestions(recommendations: dict | None) -> list[dict[str, str]]:
                 ),
                 "",
             )
+            common_name = next(
+                (
+                    value.strip()
+                    for value in (
+                        database_match.get("name_english"),
+                        entry.get("name_english"),
+                    )
+                    if isinstance(value, str) and value.strip()
+                ),
+                "",
+            )
+            name = sanskrit_name or common_name
+            if sanskrit_name and common_name and common_name.casefold() != sanskrit_name.casefold():
+                name = f"{sanskrit_name} ({common_name})"
             if name:
                 suggestions.append({"name": name})
                 if len(suggestions) == 3:
                     return suggestions
+    return suggestions
+
+
+def build_database_top_suggestions(bundle: RecommendationBundle) -> list[dict[str, str]]:
+    """Return up to three saved database suggestions using Sanskrit and common names."""
+    suggestions = []
+    for recommendation in [*bundle.formulations, *bundle.herbs]:
+        sanskrit_name = recommendation.item.name_sanskrit.strip()
+        common_name = recommendation.item.name_english.strip()
+        name = sanskrit_name or common_name
+        if sanskrit_name and common_name and common_name.casefold() != sanskrit_name.casefold():
+            name = f"{sanskrit_name} ({common_name})"
+        if name:
+            suggestions.append({"name": name})
+        if len(suggestions) == 3:
+            break
     return suggestions
 
 
@@ -312,6 +340,20 @@ def build_recommendations(
     conditions: list[str] | None = None,
     user=None,
     response_language: str = "en",
+    patient_name: str = "",
+    for_whom: str = "",
+    conditions_none: bool = False,
+    other_conditions: str = "",
+    duration: str = "",
+    severity: str = "",
+    current_medicines: str = "",
+    allergy_details: str = "",
+    diet: str = "",
+    sleep: str = "",
+    water_intake: str = "",
+    activity: str = "",
+    stress: str = "",
+    consent_given: bool = False,
     save_report: bool = True,
 ) -> RecommendationBundle:
     """Query the classical Materia Medica database for herbs, formulations, and safety alerts."""
@@ -325,9 +367,23 @@ def build_recommendations(
         if save_report:
             report = RecommendationReport.objects.create(
                 raw_symptom_text=raw_symptom_text,
+                patient_name=patient_name,
+                for_whom=for_whom,
                 age=age,
                 gender=gender,
                 conditions=condition_list,
+                conditions_none=conditions_none,
+                other_conditions=other_conditions,
+                duration=duration,
+                severity=severity,
+                current_medicines=current_medicines,
+                allergy_details=allergy_details,
+                diet=diet,
+                sleep=sleep,
+                water_intake=water_intake,
+                activity=activity,
+                stress=stress,
+                consent_given=consent_given,
                 user=user,
                 response_language=response_language,
                 extracted_terms=extraction.matched_names,
@@ -391,9 +447,23 @@ def build_recommendations(
     if save_report:
         report = RecommendationReport.objects.create(
             raw_symptom_text=raw_symptom_text,
+            patient_name=patient_name,
+            for_whom=for_whom,
             age=age,
             gender=gender,
             conditions=condition_list,
+            conditions_none=conditions_none,
+            other_conditions=other_conditions,
+            duration=duration,
+            severity=severity,
+            current_medicines=current_medicines,
+            allergy_details=allergy_details,
+            diet=diet,
+            sleep=sleep,
+            water_intake=water_intake,
+            activity=activity,
+            stress=stress,
+            consent_given=consent_given,
             user=user,
             response_language=response_language,
             extracted_terms=extraction.matched_names,

@@ -20,35 +20,31 @@
         {% endif %}
     </h4>
 
-    <p class="ai-why-line"><strong>{{ answer_ui.why_this_may_help }}</strong> {{ rec.why|default:answer_ui.check_with_practitioner }}</p>
+    <p class="ai-why-line"><strong>{{ answer_ui.why_this_may_help }}</strong> {{ rec.why|default:answer_ui.fallback_why }}</p>
 
-    <p class="ai-safety-line">
-        <strong>{{ answer_ui.safety }}</strong>
-        {% if rec.cautions %}{{ rec.cautions }}{% endif %}
-        {% if rec.database_match %}
+    {% if rec.cautions or not rec.database_match.cautions %}
+        <p class="ai-safety-line">
+            <strong>{{ answer_ui.safety }}</strong>
+            {% if rec.cautions %}{{ rec.cautions }}{% else %}{{ answer_ui.no_specific_caution }}{% endif %}
+        </p>
+    {% endif %}
+    {% if rec.database_match.cautions %}
+        <div class="ai-caution-box">
             {% for alert in rec.database_match.cautions %}
-                {% if rec.cautions %}; {% endif %}
-                {% if response_language == "hinglish" %}
-                    {{ answer_ui.database_alert_label }} {{ alert.hinglish_title|default:answer_ui.safety_alert_title }}:
-                    {{ alert.hinglish_message|default:answer_ui.untranslated_database_alert }}
-                    <span class="database-alert-original">
-                        {{ answer_ui.database_alert_original }}: {{ alert.title }}: {{ alert.message }}
-                    </span>
-                {% elif response_language == "hi" %}
-                    {{ answer_ui.database_alert_label }} {{ alert.title }}: {{ alert.message }}
-                {% else %}
-                    {{ answer_ui.database_alert_label }} {{ alert.condition }}: {{ alert.message }}
-                {% endif %}
+                <p>
+                    <strong>
+                        {% if alert.severity_code == "contraindicated" %}{{ answer_ui.avoid_if }}{% elif alert.severity_code == "caution" %}{{ answer_ui.caution_for }}{% else %}{{ answer_ui.safety_information_for }}{% endif %}
+                        {% if alert.condition_code == "diabetes" %}{{ answer_ui.condition_diabetes }}{% elif alert.condition_code == "hypertension" %}{{ answer_ui.condition_hypertension }}{% elif alert.condition_code == "pregnancy" %}{{ answer_ui.condition_pregnancy }}{% elif alert.condition_code == "kidney_issue" %}{{ answer_ui.condition_kidney_issue }}{% else %}{{ answer_ui.condition_allergy }}{% endif %}:
+                    </strong>
+                    {% if response_language == "hinglish" %}
+                        {{ alert.hinglish_message|default:answer_ui.untranslated_database_alert }}
+                    {% else %}
+                        {{ alert.message }}
+                    {% endif %}
+                </p>
             {% endfor %}
-        {% endif %}
-        {% if not rec.cautions %}
-            {% if rec.database_match %}
-                {% if not rec.database_match.cautions %}{{ answer_ui.check_with_practitioner }}{% endif %}
-            {% else %}
-                {{ answer_ui.check_with_practitioner }}
-            {% endif %}
-        {% endif %}
-    </p>
+        </div>
+    {% endif %}
 
     <details class="ai-more-details">
         <summary>{{ answer_ui.more_details }}</summary>

@@ -79,10 +79,22 @@
                     <tr>
                         <th>{{ ui.analytics_user }}</th>
                         <th>{{ ui.analytics_date }}</th>
+                        <th>{{ ui.analytics_patient_name }}</th>
+                        <th>{{ ui.analytics_for_whom }}</th>
                         <th>{{ ui.analytics_symptoms }}</th>
                         <th>{{ ui.analytics_age }}</th>
                         <th>{{ ui.analytics_gender }}</th>
+                        <th>{{ ui.analytics_duration }}</th>
+                        <th>{{ ui.analytics_severity }}</th>
                         <th>{{ ui.analytics_conditions }}</th>
+                        <th>{{ ui.analytics_other_conditions }}</th>
+                        <th>{{ ui.analytics_current_medicines }}</th>
+                        <th>{{ ui.analytics_allergy_details }}</th>
+                        <th>{{ ui.analytics_diet }}</th>
+                        <th>{{ ui.analytics_sleep }}</th>
+                        <th>{{ ui.analytics_water_intake }}</th>
+                        <th>{{ ui.analytics_activity }}</th>
+                        <th>{{ ui.analytics_stress }}</th>
                         <th>{{ ui.analytics_answer_language }}</th>
                         <th>{{ ui.analytics_source }}</th>
                         <th><span class="sr-only">{{ ui.analytics_view_details }}</span></th>
@@ -93,16 +105,28 @@
                         <tr>
                             <td>{{ entry.user_name }}</td>
                             <td>{{ entry.report.created_at|date:"DATETIME_FORMAT" }}</td>
+                            <td>{{ entry.report.patient_name|default:ui.not_specified }}</td>
+                            <td>{{ entry.for_whom }}</td>
                             <td>{{ entry.report.raw_symptom_text|truncatechars:80 }}</td>
                             <td>{% if entry.report.age or entry.report.age == 0 %}{{ entry.report.age }}{% else %}{{ ui.not_specified }}{% endif %}</td>
                             <td>{{ entry.gender }}</td>
+                            <td>{{ entry.duration }}</td>
+                            <td>{{ entry.severity }}</td>
                             <td>{% if entry.conditions %}{{ entry.conditions|join:", " }}{% else %}{{ ui.none_selected }}{% endif %}</td>
+                            <td>{{ entry.report.other_conditions|default:ui.not_specified }}</td>
+                            <td>{{ entry.report.current_medicines|default:ui.not_specified }}</td>
+                            <td>{{ entry.report.allergy_details|default:ui.not_specified }}</td>
+                            <td>{{ entry.diet }}</td>
+                            <td>{{ entry.sleep }}</td>
+                            <td>{{ entry.water_intake }}</td>
+                            <td>{{ entry.activity }}</td>
+                            <td>{{ entry.stress }}</td>
                             <td>{{ entry.answer_language }}</td>
                             <td>{{ entry.source }}</td>
                             <td><a href="{% url 'recommender:analytics_report_detail' entry.report.pk %}">{{ ui.analytics_view_details }}</a></td>
                         </tr>
                     {% empty %}
-                        <tr><td colspan="9">{{ ui.analytics_empty }}</td></tr>
+                        <tr><td colspan="20">{{ ui.analytics_empty }}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
